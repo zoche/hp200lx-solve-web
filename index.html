@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HP 200LX — HP Solve</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Authentic HP 200LX reflective monochrome LCD palette */
+      --lcd-bg: #a8b498;
+      --lcd-bg-inner: #9fae8e;
+      --lcd-ink: #1a2115;
+      --lcd-ink-soft: #2e3827;
+      --lcd-grid: rgba(26, 33, 21, 0.14);
+      --lcd-invert-bg: #1a2115;
+      --lcd-invert-ink: #b2be9e;
+      --bezel-bg: #2e3032;
+      --bezel-edge: #1c1e1f;
+      --bezel-highlight: #474a4d;
+      --key-bg: #222426;
+      --key-top: #383b3e;
+      --key-text: #d8dcd3;
+    }
+
+    body.mode-bw {
+      --lcd-bg: #f4f5f2;
+      --lcd-bg-inner: #eef0eb;
+      --lcd-ink: #0f1110;
+      --lcd-ink-soft: #3a3f3c;
+      --lcd-grid: rgba(15, 17, 16, 0.14);
+      --lcd-invert-bg: #0f1110;
+      --lcd-invert-ink: #f4f5f2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: radial-gradient(circle at top, #3b3e40 0%, #1d1f21 70%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .palmtop-chassis {
+      background: linear-gradient(160deg, #3c3f42 0%, var(--bezel-bg) 45%, #232527 100%);
+      border: 2px solid var(--bezel-edge);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.55),
+        inset 0 2px 1px rgba(255, 255, 255, 0.12),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .lcd-bezel {
+      background: #1a1b1d;
+      box-shadow:
+        inset 0 4px 10px rgba(0, 0, 0, 0.8),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .lcd-screen {
+      background-color: var(--lcd-bg);
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+      background-size: 3px 3px;
+      color: var(--lcd-ink);
+      box-shadow:
+        inset 0 2px 8px rgba(0, 0, 0, 0.25),
+        inset 0 0 0 1px rgba(26, 33, 21, 0.25);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .lcd-header {
+      background: var(--lcd-invert-bg);
+      color: var(--lcd-invert-ink);
+    }
+
+    .lcd-border {
+      border-color: var(--lcd-ink);
+    }
+
+    .lcd-border-soft {
+      border-color: var(--lcd-grid);
+    }
+
+    .lcd-softkey {
+      background: var(--lcd-invert-bg);
+      color: var(--lcd-invert-ink);
+      border: 1px solid var(--lcd-ink);
+      transition: transform 0.06s ease, filter 0.1s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .lcd-softkey:hover:not(:disabled) {
+      filter: brightness(1.18);
+    }
+
+    .lcd-softkey:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .lcd-softkey:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .lcd-softkey.active-tab {
+      background: var(--lcd-bg);
+      color: var(--lcd-ink);
+      border: 2px solid var(--lcd-ink);
+      font-weight: 700;
+    }
+
+    .hw-key {
+      background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bg) 100%);
+      color: var(--key-text);
+      border: 1px solid #141617;
+      box-shadow:
+        0 2px 0 #111213,
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
+    }
+
+    .hw-key:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #111213;
+    }
+
+    .hw-key-green {
+      background: linear-gradient(180deg, #3c6a53 0%, #244233 100%);
+    }
+
+    .hw-key-amber {
+      background: linear-gradient(180deg, #755b31 0%, #4d3a1c 100%);
+    }
+
+    .badge-hp {
+      letter-spacing: 0.14em;
+      font-weight: 700;
+    }
+
+    /* Subtle scrollbar inside LCD */
+    .lcd-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .lcd-scroll::-webkit-scrollbar-track {
+      background: var(--lcd-bg-inner);
+    }
+    .lcd-scroll::-webkit-scrollbar-thumb {
+      background: var(--lcd-ink-soft);
+    }
+
+    @keyframes pulse-cursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: pulse-cursor 1s infinite;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center justify-center">
+
+  <!-- Hidden file input for .EQN import -->
+  <input id="eqnFileInput" type="file" accept=".eqn,.EQN,.txt" class="hidden" />
+
+  <!-- Palmtop Outer Chassis -->
+  <div class="palmtop-chassis w-full max-w-4xl rounded-2xl p-4 sm:p-6">
+
+    <!-- Top Branding Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-600 to-sky-900 border border-sky-300/40 flex items-center justify-center text-white font-bold text-xs shadow">
+          hp
+        </div>
+        <div>
+          <div class="badge-hp text-sm sm:text-base text-stone-200 leading-tight">200LX PALMTOP PC</div>
+          <div class="text-[11px] text-stone-400 tracking-wider">HP CALC · HP SOLVE EQUATION SOLVER</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <button id="toggleContrastBtn" class="hw-key px-3 py-1.5 rounded-md text-[11px] font-semibold" title="Zwischen klassischem grün-grauem LCD und Schwarz/Weiß-Modus wechseln">
+          LCD: KLASSISCH
+        </button>
+        <button id="importBtn" class="hw-key px-3 py-1.5 rounded-md text-[11px] font-semibold" title=".EQN-Datei (ASCII/CRLF) importieren">
+          IMPORT .EQN
+        </button>
+        <button id="exportBtn" class="hw-key px-3 py-1.5 rounded-md text-[11px] font-semibold" title="Aktuelle Gleichungsliste als .EQN (CRLF) herunterladen">
+          EXPORT .EQN
+        </button>
+      </div>
+    </div>
+
+    <!-- LCD Bezel -->
+    <div class="lcd-bezel rounded-xl p-2.5 sm:p-3.5">
+      <!-- Monochrome LCD Screen -->
+      <div id="lcdScreen" class="lcd-screen rounded-md flex flex-col justify-between min-h-[420px] sm:min-h-[450px] p-2.5 sm:p-3.5 text-[13px] sm:text-[14px]">
+
+        <!-- Top Status Bar -->
+        <div class="flex items-center justify-between lcd-header px-2.5 py-1 rounded-sm text-[11px] sm:text-xs font-semibold">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="tracking-wider">HP SOLVE</span>
+            <span class="opacity-60">|</span>
+            <span id="modeIndicator" class="uppercase">CALC</span>
+            <span class="opacity-60">|</span>
+            <span id="eqnCounter" class="truncate">1 / 6</span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span id="statusMessage" class="uppercase tracking-wide">READY</span>
+            <span id="clockDisplay" class="opacity-85 hidden sm:inline">18:15</span>
+          </div>
+        </div>
+
+        <!-- Main LCD Content Area -->
+        <div class="flex-1 flex flex-col justify-between gap-2.5 py-2.5">
+
+          <!-- Active Equation Display / Editor -->
+          <div class="border-b-2 lcd-border pb-2">
+            <div class="flex items-center justify-between text-[11px] font-semibold uppercase opacity-80 mb-1">
+              <span id="eqnNameLabel">OHM:</span>
+              <span id="eqnHintLabel">WERT + F-TASTE = SPEICHERN · F-TASTE LEER = LÖSEN</span>
+            </div>
+
+            <!-- View Mode (CALC) -->
+            <div id="eqnViewBox" class="font-bold text-base sm:text-lg tracking-wide break-all leading-snug">
+              I = U / R
+            </div>
+
+            <!-- Edit / New Mode -->
+            <div id="eqnEditBox" class="hidden flex-col gap-2 mt-1">
+              <input
+                id="eqnEditInput"
+                type="text"
+                spellcheck="false"
+                placeholder="z.B. OHM: I=U/R"
+                class="w-full px-2 py-1.5 rounded-sm bg-transparent border-2 lcd-border font-bold text-sm sm:text-base focus:outline-none"
+                style="color: var(--lcd-ink);"
+              />
+              <div class="text-[11px] opacity-80">
+                Syntax: <span class="font-semibold">NAME: LINKS=RECHTS</span> · Operatoren: <span class="font-semibold">+ - * / ^ ( )</span> · Funktionen: <span class="font-semibold">SIN COS TAN ASIN ACOS ATAN LN LOG EXP SQRT ABS</span> · Konstante: <span class="font-semibold">PI</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Variables Table (shown in CALC mode) -->
+          <div id="varsTableContainer" class="flex-1 flex flex-col justify-between">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1.5 lcd-scroll overflow-y-auto max-h-[165px] pr-1">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Empty variables notice -->
+            <div id="noVarsNotice" class="hidden text-center py-6 text-xs opacity-75 italic">
+              Keine Variablen erkannt. Drücke F7 (EDIT) oder F8 (NEW), um eine gültige Gleichung einzugeben.
+            </div>
+          </div>
+
+          <!-- Equation Library List (shown in LIST mode) -->
+          <div id="listViewContainer" class="hidden flex-1 flex-col gap-1 lcd-scroll overflow-y-auto max-h-[200px] pr-1">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Calculator Input Line -->
+          <div class="border-t-2 lcd-border pt-2">
+            <div class="flex items-center justify-between text-[11px] opacity-80 mb-0.5">
+              <span>EINGABE (AUSDRUCK ODER ZAHL):</span>
+              <span id="lastCalcPreview" class="font-semibold"></span>
+            </div>
+            <div class="flex items-center gap-2 border lcd-border px-2 py-1 rounded-sm" style="background: rgba(0,0,0,0.04);">
+              <span class="font-bold select-none">&gt;</span>
+              <input
+                id="calcInput"
+                type="text"
+                inputmode="decimal"
+                spellcheck="false"
+                placeholder="z.B. 12/2 oder 10e3"
+                class="w-full bg-transparent font-bold text-sm sm:text-base focus:outline-none"
+                style="color: var(--lcd-ink);"
+              />
+              <span class="cursor-blink font-bold text-sm select-none">█</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Softkey Bar (F1 - F8) -->
+        <div class="pt-1">
+          <div id="softkeyBar" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Physical Function-Key Row Mirror (F1-F8) + Quick Controls -->
+    <div class="mt-3 grid grid-cols-4 sm:grid-cols-8 gap-1.5 px-1">
+      <button data-fkey="0" class="hw-key rounded py-1.5 text-[11px] font-bold">F1</button>
+      <button data-fkey="1" class="hw-key rounded py-1.5 text-[11px] font-bold">F2</button>
+      <button data-fkey="2" class="hw-key rounded py-1.5 text-[11px] font-bold">F3</button>
+      <button data-fkey="3" class="hw-key rounded py-1.5 text-[11px] font-bold">F4</button>
+      <button data-fkey="4" class="hw-key rounded py-1.5 text-[11px] font-bold">F5</button>
+      <button data-fkey="5" class="hw-key rounded py-1.5 text-[11px] font-bold">F6</button>
+      <button data-fkey="6" class="hw-key hw-key-amber rounded py-1.5 text-[11px] font-bold">F7</button>
+      <button data-fkey="7" class="hw-key hw-key-green rounded py-1.5 text-[11px] font-bold">F8</button>
+    </div>
+
+    <!-- Compact Mini-Keypad for Touch / Quick Testing -->
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-stone-400">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="prevEqnBtn" class="hw-key px-2.5 py-1 rounded font-semibold">◀ PREV</button>
+        <button id="nextEqnBtn" class="hw-key px-2.5 py-1 rounded font-semibold">NEXT ▶</button>
+        <button id="listEqnBtn" class="hw-key px-2.5 py-1 rounded font-semibold">EQN LIST</button>
+        <button id="delEqnBtn" class="hw-key px-2.5 py-1 rounded font-semibold">DEL</button>
+        <button id="clearVarsBtn" class="hw-key px-2.5 py-1 rounded font-semibold">CLR VARS</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="hidden md:inline">Tastatur: <strong>F1–F8</strong> · <strong>Enter</strong> (Rechnen/Speichern) · <strong>Esc</strong> (Abbrechen) · <strong>↑/↓</strong> (Gleichung wechseln)</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Minimal Modal / Message Box (no alert/confirm) -->
+  <div id="msgModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div class="palmtop-chassis rounded-xl p-4 w-full max-w-sm">
+      <div class="lcd-bezel rounded-lg p-2">
+        <div class="lcd-screen rounded p-3 text-sm">
+          <div id="msgModalTitle" class="lcd-header px-2 py-1 text-xs font-bold uppercase mb-2">HINWEIS</div>
+          <p id="msgModalText" class="text-xs leading-relaxed mb-3"></p>
+          <div class="flex justify-end gap-2">
+            <button id="msgModalCancel" class="hidden lcd-softkey px-3 py-1 text-xs font-bold rounded-sm">ABBRECHEN</button>
+            <button id="msgModalOk" class="lcd-softkey px-3 py-1 text-xs font-bold rounded-sm">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+       * 1. PRESET EQUATIONS & CONSTANTS
+       * ===================================================================== */
+      const STORAGE_KEY = "hp200lx_solve_library_v1";
+
+      const DEFAULT_EQUATIONS = [
+        "OHM: I=U/R",
+        "PWR: P=U*I",
+        "CYL: V=PI*R^2*H",
+        "ZINS: K=K0*(1+P/100)^N",
+        "GAS: P*V=N*8.31446*T",
+        "EKIN: E=0.5*M*V^2"
+      ];
+
+      const RESERVED_FUNCTIONS = new Set([
+        "SIN", "COS", "TAN", "ASIN", "ACOS", "ATAN",
+        "SINH", "COSH", "TANH",
+        "LN", "LOG", "EXP", "SQRT", "ABS", "FLOOR", "CEIL", "ROUND"
+      ]);
+
+      const RESERVED_CONSTANTS = new Set(["PI", "E"]);
+
+      /* =====================================================================
+       * 2. STATE
+       * ===================================================================== */
+      const state = {
+        equations: [],
+        activeIndex: 0,
+        mode: "CALC", // "CALC" | "EDIT" | "NEW" | "LIST"
+        varPage: 0,
+        // Per-equation variable storage: { [eqnIndex]: { [varName]: number } }
+        varStores: {},
+        lastSolvedVar: null,
+        status: "READY",
+        listCursor: 0
+      };
+
+      /* =====================================================================
+       * 3. DOM REFERENCES
+       * ===================================================================== */
+      const el = {
+        modeIndicator: document.getElementById("modeIndicator"),
+        eqnCounter: document.getElementById("eqnCounter"),
+        statusMessage: document.getElementById("statusMessage"),
+        clockDisplay: document.getElementById("clockDisplay"),
+        eqnNameLabel: document.getElementById("eqnNameLabel"),
+        eqnHintLabel: document.getElementById("eqnHintLabel"),
+        eqnViewBox: document.getElementById("eqnViewBox"),
+        eqnEditBox: document.getElementById("eqnEditBox"),
+        eqnEditInput: document.getElementById("eqnEditInput"),
+        varsTableContainer: document.getElementById("varsTableContainer"),
+        varsGrid: document.querySelector("#varsTableContainer > div"),
+        noVarsNotice: document.getElementById("noVarsNotice"),
+        listViewContainer: document.getElementById("listViewContainer"),
+        calcInput: document.getElementById("calcInput"),
+        lastCalcPreview: document.getElementById("lastCalcPreview"),
+        softkeyBar: document.getElementById("softkeyBar"),
+        toggleContrastBtn: document.getElementById("toggleContrastBtn"),
+        importBtn: document.getElementById("importBtn"),
+        exportBtn: document.getElementById("exportBtn"),
+        eqnFileInput: document.getElementById("eqnFileInput"),
+        prevEqnBtn: document.getElementById("prevEqnBtn"),
+        nextEqnBtn: document.getElementById("nextEqnBtn"),
+        listEqnBtn: document.getElementById("listEqnBtn"),
+        delEqnBtn: document.getElementById("delEqnBtn"),
+        clearVarsBtn: document.getElementById("clearVarsBtn"),
+        msgModal: document.getElementById("msgModal"),
+        msgModalTitle: document.getElementById("msgModalTitle"),
+        msgModalText: document.getElementById("msgModalText"),
+        msgModalOk: document.getElementById("msgModalOk"),
+        msgModalCancel: document.getElementById("msgModalCancel")
+      };
+
+      /* =====================================================================
+       * 4. MODAL HELPER (replaces alert/confirm)
+       * ===================================================================== */
+      function showMessage(title, text) {
+        return new Promise((resolve) => {
+          el.msgModalTitle.textContent = title;
+          el.msgModalText.textContent = text;
+          el.msgModalCancel.classList.add("hidden");
+          el.msgModal.classList.remove("hidden");
+
+          const onOk = () => {
+            cleanup();
+            resolve(true);
+          };
+          const cleanup = () => {
+            el.msgModal.classList.add("hidden");
+            el.msgModalOk.removeEventListener("click", onOk);
+          };
+          el.msgModalOk.addEventListener("click", onOk);
+        });
+      }
+
+      function showConfirm(title, text) {
+        return new Promise((resolve) => {
+          el.msgModalTitle.textContent = title;
+          el.msgModalText.textContent = text;
+          el.msgModalCancel.classList.remove("hidden");
+          el.msgModal.classList.remove("hidden");
+
+          const onOk = () => {
+            cleanup();
+            resolve(true);
+          };
+          const onCancel = () => {
+            cleanup();
+            resolve(false);
+          };
+          const cleanup = () => {
+            el.msgModal.classList.add("hidden");
+            el.msgModalOk.removeEventListener("click", onOk);
+            el.msgModalCancel.removeEventListener("click", onCancel);
+          };
+          el.msgModalOk.addEventListener("click", onOk);
+          el.msgModalCancel.addEventListener("click", onCancel);
+        });
+      }
+
+      /* =====================================================================
+       * 5. PERSISTENCE (localStorage)
+       * ===================================================================== */
+      function loadLibrary() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.equations) && parsed.equations.length > 0) {
+              state.equations = parsed.equations;
+              state.varStores = parsed.varStores || {};
+              state.activeIndex = Math.min(parsed.activeIndex || 0, state.equations.length - 1);
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn("Could not load library from localStorage:", err);
+        }
+        state.equations = DEFAULT_EQUATIONS.slice();
+        state.varStores = {
+          0: { U: 12, R: 1000, I: 0.012 },
+          1: { U: 12, I: 0.5, P: 6 },
+          2: { R: 3, H: 10, V: 282.7433388 },
+          3: { K0: 1000, P: 4, N: 10, K: 1480.244285 },
+          4: { P: 101325, V: 0.0224, N: 1, T: 273.015 },
+          5: { M: 2, V: 10, E: 100 }
+        };
+        state.activeIndex = 0;
+      }
+
+      function saveLibrary() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            equations: state.equations,
+            varStores: state.varStores,
+            activeIndex: state.activeIndex
+          }));
+        } catch (err) {
+          console.warn("Could not save library to localStorage:", err);
+        }
+      }
+
+      /* =====================================================================
+       * 6. EQUATION PARSER & SAFE EVALUATOR
+       * ===================================================================== */
+      function splitNamedEquation(rawEq) {
+        const trimmed = (rawEq || "").trim().replace(/^'+|'+$/g, "");
+        const colonIdx = trimmed.indexOf(":");
+        if (colonIdx > 0) {
+          return {
+            name: trimmed.slice(0, colonIdx).trim().toUpperCase(),
+            expr: trimmed.slice(colonIdx + 1).trim()
+          };
+        }
+        return { name: "EQN", expr: trimmed };
+      }
+
+      function extractVariables(expr) {
+        // Remove numbers with scientific notation first so 'e'/'E' isn't treated as a variable
+        const sanitized = expr.replace(/\d+(\.\d+)?([eE][+-]?\d+)?/g, " ");
+        const tokens = sanitized.match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
+        const vars = [];
+        const seen = new Set();
+        for (const t of tokens) {
+          const upper = t.toUpperCase();
+          if (RESERVED_FUNCTIONS.has(upper) || RESERVED_CONSTANTS.has(upper)) continue;
+          if (!seen.has(upper)) {
+            seen.add(upper);
+            vars.push(upper);
+          }
+        }
+        return vars;
+      }
+
+      /**
+       * Converts HP Solve expression syntax into a safe JS expression.
+       * Note: '^' becomes '**', math functions map to Math.*
+       */
+      function compileExpression(expr) {
+        let s = expr.trim().replace(/^'+|'+$/g, "");
+        // Replace power operator '^' with '**'
+        s = s.replace(/\^/g, "**");
+        // Replace identifiers carefully (preserving scientific notation like 1e3)
+        s = s.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g, (match) => {
+          const upper = match.toUpperCase();
+          switch (upper) {
+            case "SIN": return "Math.sin";
+            case "COS": return "Math.cos";
+            case "TAN": return "Math.tan";
+            case "ASIN": return "Math.asin";
+            case "ACOS": return "Math.acos";
+            case "ATAN": return "Math.atan";
+            case "SINH": return "Math.sinh";
+            case "COSH": return "Math.cosh";
+            case "TANH": return "Math.tanh";
+            case "LN": return "Math.log";
+            case "LOG": return "Math.log10";
+            case "EXP": return "Math.exp";
+            case "SQRT": return "Math.sqrt";
+            case "ABS": return "Math.abs";
+            case "FLOOR": return "Math.floor";
+            case "CEIL": return "Math.ceil";
+            case "ROUND": return "Math.round";
+            case "PI": return "Math.PI";
+            case "E": return "Math.E";
+            default:
+              return `vars["${upper}"]`;
+          }
+        });
+
+        try {
+          // eslint-disable-next-line no-new-func
+          return new Function("vars", `"use strict"; return (${s});`);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function evaluateCalculatorInput(raw) {
+        const trimmed = (raw || "").trim();
+        if (!trimmed) return { empty: true };
+        // Simple numeric check
+        const directNum = Number(trimmed.replace(",", "."));
+        if (Number.isFinite(directNum)) {
+          return { value: directNum };
+        }
+        // Expression evaluation with current equation variables as context
+        const expr = trimmed.replace(/,/g, ".");
+        const fn = compileExpression(expr);
+        if (!fn) return { error: "INVALID SYNTAX" };
+        try {
+          const vars = getCurrentVarStore();
+          const res = fn(vars);
+          if (typeof res !== "number" || !Number.isFinite(res)) {
+            if (res === Infinity || res === -Infinity) return { error: "DIV BY ZERO" };
+            return { error: "MATH ERROR" };
+          }
+          return { value: res };
+        } catch (err) {
+          return { error: "INVALID SYNTAX" };
+        }
+      }
+
+      /* =====================================================================
+       * 7. HYBRID NUMERICAL SOLVER (Secant / Bisection / Newton-ish)
+       * ===================================================================== */
+      function buildResidualFunction(expr) {
+        const eqIdx = expr.indexOf("=");
+        if (eqIdx === -1) return null;
+        const lhsStr = expr.slice(0, eqIdx).trim();
+        const rhsStr = expr.slice(eqIdx + 1).trim();
+        if (!lhsStr || !rhsStr) return null;
+
+        const lhsFn = compileExpression(lhsStr);
+        const rhsFn = compileExpression(rhsStr);
+        if (!lhsFn || !rhsFn) return null;
+
+        return (vars) => {
+          const l = lhsFn(vars);
+          const r = rhsFn(vars);
+          return l - r;
+        };
+      }
+
+      function solveForVariable(expr, targetVar, currentVars) {
+        const fRaw = buildResidualFunction(expr);
+        if (!fRaw) return { error: "INVALID SYNTAX" };
+
+        const testVars = Object.assign({}, currentVars);
+        const f = (x) => {
+          testVars[targetVar] = x;
+          try {
+            const val = fRaw(testVars);
+            return typeof val === "number" ? val : NaN;
+          } catch {
+            return NaN;
+          }
+        };
+
+        const tol = 1e-11;
+        const x0 = Number.isFinite(currentVars[targetVar]) ? currentVars[targetVar] : 1;
+
+        // 1. Check if current guess is already a root
+        const f0 = f(x0);
+        if (Number.isFinite(f0) && Math.abs(f0) < tol) {
+          return { value: x0 };
+        }
+
+        // 2. Hybrid damped Newton / Secant from multiple smart initial guesses
+        const candidates = [
+          x0,
+          x0 === 0 ? 1 : x0 * 1.1 + 0.1,
+          1, 0, -1, 10, 0.1, 100, -10, 0.01
+        ];
+
+        for (const start of candidates) {
+          let x = start;
+          for (let iter = 0; iter < 80; iter++) {
+            const fx = f(x);
+            if (!Number.isFinite(fx)) break;
+            if (Math.abs(fx) < tol * (1 + Math.abs(x))) {
+              return { value: x };
+            }
+            const h = Math.max(1e-7, Math.abs(x) * 1e-7);
+            const fph = f(x + h);
+            const fmh = f(x - h);
+            let df = NaN;
+            if (Number.isFinite(fph) && Number.isFinite(fmh)) {
+              df = (fph - fmh) / (2 * h);
+            } else if (Number.isFinite(fph)) {
+              df = (fph - fx) / h;
+            }
+            if (!Number.isFinite(df) || Math.abs(df) < 1e-14) break;
+
+            let next = x - fx / df;
+            if (!Number.isFinite(next)) break;
+
+            // Clamp huge jumps
+            if (Math.abs(next - x) > 1e6 * (1 + Math.abs(x))) {
+              next = x + Math.sign(next - x) * 1e6 * (1 + Math.abs(x));
+            }
+            if (Math.abs(next - x) < 1e-12 * (1 + Math.abs(x))) {
+              const fNext = f(next);
+              if (Number.isFinite(fNext) && Math.abs(fNext) < 1e-7) {
+                return { value: next };
+              }
+            }
+            x = next;
+          }
+        }
+
+        // 3. Fallback: Bracket search + Bisection
+        const scanPoints = [
+          -1e5, -1e4, -1e3, -100, -10, -2, -1, -0.5, -0.1, 0,
+          0.001, 0.01, 0.1, 0.5, 1, 2, 5, 10, 50, 100, 1e3, 1e4, 1e5
+        ];
+        let a = null;
+        let b = null;
+        let fa = NaN;
+
+        for (const p of scanPoints) {
+          const fp = f(p);
+          if (!Number.isFinite(fp)) continue;
+          if (Math.abs(fp) < tol) return { value: p };
+          if (a !== null && Math.sign(fa) !== Math.sign(fp)) {
+            b = p;
+            break;
+          }
+          a = p;
+          fa = fp;
+        }
+
+        if (a !== null && b !== null) {
+          let lo = a;
+          let hi = b;
+          let flo = f(lo);
+          for (let i = 0; i < 120; i++) {
+            const mid = (lo + hi) / 2;
+            const fmid = f(mid);
+            if (!Number.isFinite(fmid)) break;
+            if (Math.abs(fmid) < tol || Math.abs(hi - lo) < 1e-12 * (1 + Math.abs(mid))) {
+              return { value: mid };
+            }
+            if (Math.sign(flo) === Math.sign(fmid)) {
+              lo = mid;
+              flo = fmid;
+            } else {
+              hi = mid;
+            }
+          }
+        }
+
+        return { error: "NO ROOT FOUND" };
+      }
+
+      /* =====================================================================
+       * 8. FORMATTING & HELPERS
+       * ===================================================================== */
+      function formatNumber(val) {
+        if (val === undefined || val === null || !Number.isFinite(val)) return "—";
+        if (Math.abs(val) === 0) return "0";
+        const abs = Math.abs(val);
+        if (abs >= 1e9 || abs < 1e-5) {
+          return val.toExponential(6).replace(/\.?0+e/, "e");
+        }
+        return Number(val.toPrecision(10)).toString();
+      }
+
+      function getCurrentVarStore() {
+        if (!state.varStores[state.activeIndex]) {
+          state.varStores[state.activeIndex] = {};
+        }
+        return state.varStores[state.activeIndex];
+      }
+
+      function setStatus(msg) {
+        state.status = msg;
+        el.statusMessage.textContent = msg;
+      }
+
+      /* =====================================================================
+       * 9. RENDERING
+       * ===================================================================== */
+      function renderSoftkeys(keys) {
+        el.softkeyBar.innerHTML = "";
+        for (let i = 0; i < 8; i++) {
+          const k = keys[i] || { label: "", action: null, disabled: true };
+          const btn = document.createElement("button");
+          btn.className = "lcd-softkey rounded-sm px-1 py-1.5 text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center leading-tight min-h-[38px]";
+          if (k.active) btn.classList.add("active-tab");
+          btn.disabled = Boolean(k.disabled || !k.label);
+          btn.innerHTML = `
+            <span class="text-[9px] opacity-70 font-normal">F${i + 1}</span>
+            <span class="truncate max-w-full">${k.label || "&nbsp;"}</span>
+          `;
+          if (k.action && !btn.disabled) {
+            btn.addEventListener("click", k.action);
+          }
+          btn.dataset.fkeyIndex = String(i);
+          el.softkeyBar.appendChild(btn);
+        }
+      }
+
+      function render() {
+        const rawEq = state.equations[state.activeIndex] || "";
+        const { name, expr } = splitNamedEquation(rawEq);
+        const vars = extractVariables(expr);
+        const store = getCurrentVarStore();
+
+        el.modeIndicator.textContent = state.mode;
+        el.eqnCounter.textContent = state.equations.length
+          ? `${state.activeIndex + 1} / ${state.equations.length}`
+          : "0 / 0";
+        el.eqnNameLabel.textContent = `${name}:`;
+        el.statusMessage.textContent = state.status;
+
+        // Toggle main sections by mode
+        const isEditing = state.mode === "EDIT" || state.mode === "NEW";
+        const isListing = state.mode === "LIST";
+
+        el.eqnViewBox.classList.toggle("hidden", isEditing);
+        el.eqnEditBox.classList.toggle("hidden", !isEditing);
+        el.eqnEditBox.classList.toggle("flex", isEditing);
+
+        el.varsTableContainer.classList.toggle("hidden", isListing || isEditing);
+        el.listViewContainer.classList.toggle("hidden", !isListing);
+        el.listViewContainer.classList.toggle("flex", isListing);
+
+        if (state.mode === "CALC") {
+          el.eqnHintLabel.textContent = "WERT + F-TASTE = SPEICHERN · F-TASTE LEER = LÖSEN";
+          el.eqnViewBox.textContent = expr || "(leer)";
+
+          // Variables Table
+          el.varsGrid.innerHTML = "";
+          if (vars.length === 0) {
+            el.noVarsNotice.classList.remove("hidden");
+          } else {
+            el.noVarsNotice.classList.add("hidden");
+            for (const v of vars) {
+              const val = store[v];
+              const isLast = state.lastSolvedVar === v;
+              const row = document.createElement("div");
+              row.className = "flex items-center justify-between border-b lcd-border-soft py-1 px-1 text-xs sm:text-[13px] cursor-pointer hover:bg-black/5 rounded-sm";
+              if (isLast) {
+                row.style.background = "var(--lcd-invert-bg)";
+                row.style.color = "var(--lcd-invert-ink)";
+              }
+              row.innerHTML = `
+                <span class="font-bold mr-2">${v} =</span>
+                <span class="font-semibold truncate">${formatNumber(val)}</span>
+              `;
+              row.title = `Klicken, um ${v} zu speichern oder zu lösen`;
+              row.addEventListener("click", () => handleVariableSoftkey(v));
+              el.varsGrid.appendChild(row);
+            }
+          }
+
+          // Paged Variable Softkeys (max 5 vars + MORE if > 6, else up to 6 vars)
+          const hasMore = vars.length > 6;
+          const pageSize = hasMore ? 5 : 6;
+          const totalPages = Math.max(1, Math.ceil(vars.length / pageSize));
+          if (state.varPage >= totalPages) state.varPage = 0;
+
+          const start = state.varPage * pageSize;
+          const pageVars = vars.slice(start, start + pageSize);
+
+          const softkeys = [];
+          for (let i = 0; i < 6; i++) {
+            if (hasMore && i === 5) {
+              softkeys.push({
+                label: "MORE",
+                action: () => {
+                  state.varPage = (state.varPage + 1) % totalPages;
+                  render();
+                }
+              });
+            } else if (pageVars[i]) {
+              const vName = pageVars[i];
+              softkeys.push({
+                label: vName,
+                action: () => handleVariableSoftkey(vName)
+              });
+            } else {
+              softkeys.push({ label: "", disabled: true });
+            }
+          }
+
+          softkeys.push({
+            label: "EDIT",
+            action: enterEditMode
+          });
+          softkeys.push({
+            label: "NEW",
+            action: enterNewMode
+          });
+
+          renderSoftkeys(softkeys);
+        } else if (isEditing) {
+          el.eqnHintLabel.textContent = state.mode === "EDIT" ? "GLEICHUNG BEARBEITEN" : "NEUE GLEICHUNG ANLEGEN";
+          renderSoftkeys([
+            { label: "SAVE", action: saveEditedEquation, active: true },
+            { label: "CANCEL", action: cancelEditMode },
+            { label: "", disabled: true },
+            { label: "", disabled: true },
+            { label: "", disabled: true },
+            { label: "", disabled: true },
+            { label: "DEL", action: deleteActiveEquation },
+            { label: "LIST", action: enterListMode }
+          ]);
+        } else if (isListing) {
+          el.eqnHintLabel.textContent = "GLEICHUNG WÄHLEN (KLICK ODER ENTER)";
+          el.eqnViewBox.textContent = "EQN LIBRARY";
+          el.listViewContainer.innerHTML = "";
+
+          state.equations.forEach((line, idx) => {
+            const item = document.createElement("div");
+            item.className = "flex items-center justify-between px-2 py-1.5 text-xs sm:text-[13px] border-b lcd-border-soft cursor-pointer rounded-sm";
+            if (idx === state.listCursor) {
+              item.style.background = "var(--lcd-invert-bg)";
+              item.style.color = "var(--lcd-invert-ink)";
+              item.classList.add("font-bold");
+            }
+            item.innerHTML = `<span class="truncate">${idx + 1}. ${line}</span>`;
+            item.addEventListener("click", () => {
+              state.activeIndex = idx;
+              state.varPage = 0;
+              state.lastSolvedVar = null;
+              state.mode = "CALC";
+              setStatus("LOADED");
+              saveLibrary();
+              render();
+            });
+            el.listViewContainer.appendChild(item);
+          });
+
+          renderSoftkeys([
+            {
+              label: "CALC",
+              active: true,
+              action: () => {
+                state.activeIndex = state.listCursor;
+                state.mode = "CALC";
+                setStatus("READY");
+                render();
+              }
+            },
+            {
+              label: "PREV",
+              action: () => {
+                state.listCursor = (state.listCursor - 1 + state.equations.length) % state.equations.length;
+                render();
+              }
+            },
+            {
+              label: "NEXT",
+              action: () => {
+                state.listCursor = (state.listCursor + 1) % state.equations.length;
+                render();
+              }
+            },
+            { label: "", disabled: true },
+            { label: "", disabled: true },
+            { label: "DEL", action: deleteActiveEquation },
+            { label: "EDIT", action: enterEditMode },
+            { label: "NEW", action: enterNewMode }
+          ]);
+        }
+      }
+
+      /* =====================================================================
+       * 10. INTERACTION HANDLERS
+       * ===================================================================== */
+      function handleVariableSoftkey(varName) {
+        const rawInput = el.calcInput.value.trim();
+        const store = getCurrentVarStore();
+
+        if (rawInput.length > 0) {
+          // STORE mode
+          const res = evaluateCalculatorInput(rawInput);
+          if (res.error) {
+            setStatus(res.error);
+            render();
+            return;
+          }
+          store[varName] = res.value;
+          state.lastSolvedVar = varName;
+          el.calcInput.value = "";
+          el.lastCalcPreview.textContent = `${varName} = ${formatNumber(res.value)}`;
+          setStatus(`STORED ${varName}`);
+          saveLibrary();
+          render();
+          el.calcInput.focus();
+          return;
+        }
+
+        // SOLVE mode
+        const { expr } = splitNamedEquation(state.equations[state.activeIndex] || "");
+        setStatus("SOLVING...");
+        el.statusMessage.textContent = "SOLVING...";
+
+        setTimeout(() => {
+          const solved = solveForVariable(expr, varName, store);
+          if (solved.error) {
+            setStatus(solved.error);
+            render();
+            return;
+          }
+          store[varName] = solved.value;
+          state.lastSolvedVar = varName;
+          el.lastCalcPreview.textContent = `${varName} = ${formatNumber(solved.value)}`;
+          setStatus("SOLUTION FOUND");
+          saveLibrary();
+          render();
+          el.calcInput.focus();
+        }, 30);
+      }
+
+      function enterEditMode() {
+        state.mode = "EDIT";
+        el.eqnEditInput.value = state.equations[state.activeIndex] || "";
+        setStatus("EDIT");
+        render();
+        el.eqnEditInput.focus();
+      }
+
+      function enterNewMode() {
+        state.mode = "NEW";
+        el.eqnEditInput.value = "";
+        setStatus("NEW EQN");
+        render();
+        el.eqnEditInput.focus();
+      }
+
+      function enterListMode() {
+        state.mode = "LIST";
+        state.listCursor = state.activeIndex;
+        setStatus("LIBRARY");
+        render();
+      }
+
+      function cancelEditMode() {
+        state.mode = "CALC";
+        setStatus("READY");
+        render();
+        el.calcInput.focus();
+      }
+
+      function saveEditedEquation() {
+        const cleaned = el.eqnEditInput.value.trim();
+        if (!cleaned || !cleaned.includes("=")) {
+          setStatus("INVALID SYNTAX");
+          render();
+          return;
+        }
+        if (state.mode === "NEW") {
+          state.equations.push(cleaned);
+          state.activeIndex = state.equations.length - 1;
+        } else {
+          state.equations[state.activeIndex] = cleaned;
+        }
+        state.varPage = 0;
+        state.lastSolvedVar = null;
+        state.mode = "CALC";
+        setStatus("SAVED");
+        saveLibrary();
+        render();
+        el.calcInput.focus();
+      }
+
+      async function deleteActiveEquation() {
+        if (state.equations.length <= 1) {
+          await showMessage("HINWEIS", "Mindestens eine Gleichung muss in der Bibliothek verbleiben.");
+          return;
+        }
+        const ok = await showConfirm("LÖSCHEN", `Soll "${state.equations[state.activeIndex]}" wirklich gelöscht werden?`);
+        if (!ok) return;
+        state.equations.splice(state.activeIndex, 1);
+        // Re-index varStores simply by resetting current removed slot
+        const newStores = {};
+        Object.keys(state.varStores).forEach((k) => {
+          const idx = Number(k);
+          if (idx < state.activeIndex) newStores[idx] = state.varStores[idx];
+          else if (idx > state.activeIndex) newStores[idx - 1] = state.varStores[idx];
+        });
+        state.varStores = newStores;
+        if (state.activeIndex >= state.equations.length) {
+          state.activeIndex = state.equations.length - 1;
+        }
+        state.listCursor = state.activeIndex;
+        state.mode = "CALC";
+        setStatus("DELETED");
+        saveLibrary();
+        render();
+      }
+
+      function navigateEquation(delta) {
+        if (state.equations.length === 0) return;
+        state.activeIndex = (state.activeIndex + delta + state.equations.length) % state.equations.length;
+        state.varPage = 0;
+        state.lastSolvedVar = null;
+        setStatus("READY");
+        saveLibrary();
+        render();
+      }
+
+      /* =====================================================================
+       * 11. .EQN IMPORT / EXPORT (ASCII + CRLF)
+       * ===================================================================== */
+      function exportEqnFile() {
+        const content = state.equations.map((eq) => `'${eq.replace(/^'+|'+$/g, "")}'`).join("\r\n") + "\r\n";
+        const blob = new Blob([content], { type: "text/plain;charset=ascii" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "HPSOLVE.EQN";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        setStatus("EXPORTED .EQN");
+        render();
+      }
+
+      function importEqnFile(file) {
+        const reader = new FileReader();
+        reader.onload = async (evt) => {
+          const text = String(evt.target.result || "");
+          const lines = text
+            .split(/\r?\n/)
+            .map((l) => l.trim().replace(/^'+|'+$/g, ""))
+            .filter((l) => l.length > 0 && l.includes("="));
+
+          if (lines.length === 0) {
+            await showMessage("IMPORT FEHLGESCHLAGEN", "Keine gültigen Gleichungen (mit '=') in der Datei gefunden.");
+            return;
+          }
+          state.equations = lines;
+          state.varStores = {};
+          state.activeIndex = 0;
+          state.varPage = 0;
+          state.lastSolvedVar = null;
+          state.mode = "CALC";
+          setStatus(`IMPORTED ${lines.length}`);
+          saveLibrary();
+          render();
+        };
+        reader.readAsText(file, "ascii");
+      }
+
+      /* =====================================================================
+       * 12. EVENT LISTENERS
+       * ===================================================================== */
+      el.toggleContrastBtn.addEventListener("click", () => {
+        const bw = document.body.classList.toggle("mode-bw");
+        el.toggleContrastBtn.textContent = bw ? "LCD: S/W" : "LCD: KLASSISCH";
+      });
+
+      el.exportBtn.addEventListener("click", exportEqnFile);
+      el.importBtn.addEventListener("click", () => el.eqnFileInput.click());
+      el.eqnFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) importEqnFile(file);
+        e.target.value = "";
+      });
+
+      el.prevEqnBtn.addEventListener("click", () => navigateEquation(-1));
+      el.nextEqnBtn.addEventListener("click", () => navigateEquation(1));
+      el.listEqnBtn.addEventListener("click", enterListMode);
+      el.delEqnBtn.addEventListener("click", deleteActiveEquation);
+      el.clearVarsBtn.addEventListener("click", () => {
+        state.varStores[state.activeIndex] = {};
+        state.lastSolvedVar = null;
+        el.lastCalcPreview.textContent = "";
+        setStatus("VARS CLEARED");
+        saveLibrary();
+        render();
+      });
+
+      // Hardware F1-F8 buttons mirror the LCD softkeys
+      document.querySelectorAll("[data-fkey]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.fkey);
+          const target = el.softkeyBar.querySelector(`[data-fkey-index="${idx}"]`);
+          if (target && !target.disabled) target.click();
+        });
+      });
+
+      // Global Keyboard handling (F1-F8, Esc, Enter, Arrows)
+      window.addEventListener("keydown", (e) => {
+        if (!el.msgModal.classList.contains("hidden")) return;
+
+        if (/^F([1-8])$/.test(e.key)) {
+          e.preventDefault();
+          const idx = Number(e.key.slice(1)) - 1;
+          const target = el.softkeyBar.querySelector(`[data-fkey-index="${idx}"]`);
+          if (target && !target.disabled) target.click();
+          return;
+        }
+
+        if (e.key === "Escape") {
+          if (state.mode !== "CALC") {
+            e.preventDefault();
+            cancelEditMode();
+          } else if (el.calcInput.value) {
+            e.preventDefault();
+            el.calcInput.value = "";
+            setStatus("READY");
+            render();
+          }
+          return;
+        }
+
+        if (state.mode === "EDIT" || state.mode === "NEW") {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            saveEditedEquation();
+          }
+          return;
+        }
+
+        if (state.mode === "LIST") {
+          if (e.key === "ArrowUp") {
+            e.preventDefault();
+            state.listCursor = (state.listCursor - 1 + state.equations.length) % state.equations.length;
+            render();
+          } else if (e.key === "ArrowDown") {
+            e.preventDefault();
+            state.listCursor = (state.listCursor + 1) % state.equations.length;
+            render();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            state.activeIndex = state.listCursor;
+            state.mode = "CALC";
+            setStatus("LOADED");
+            render();
+          }
+          return;
+        }
+
+        // CALC mode shortcuts
+        if (e.key === "ArrowUp" && document.activeElement !== el.calcInput) {
+          e.preventDefault();
+          navigateEquation(-1);
+        } else if (e.key === "ArrowDown" && document.activeElement !== el.calcInput) {
+          e.preventDefault();
+          navigateEquation(1);
+        } else if (e.key === "Enter" && document.activeElement === el.calcInput) {
+          e.preventDefault();
+          const res = evaluateCalculatorInput(el.calcInput.value);
+          if (res.empty) return;
+          if (res.error) {
+            setStatus(res.error);
+          } else {
+            el.calcInput.value = formatNumber(res.value);
+            el.lastCalcPreview.textContent = `= ${formatNumber(res.value)}`;
+            setStatus("CALC OK");
+          }
+          render();
+        }
+      });
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        el.clockDisplay.textContent = `${hh}:${mm}`;
+      }
+
+      /* =====================================================================
+       * 13. INITIALIZATION
+       * ===================================================================== */
+      loadLibrary();
+      updateClock();
+      setInterval(updateClock, 30000);
+      render();
+      el.calcInput.focus();
+    })();
+  </script>
+</body>
+</html>
