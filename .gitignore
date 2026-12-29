@@ -1,0 +1,13 @@
+# macOS System- und Metadaten
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# Editor- und temporäre Dateien
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
