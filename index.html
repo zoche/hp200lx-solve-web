@@ -2,619 +2,501 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HP 200LX - HP Solve</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HP 200LX — HP Solve</title>
+
+  <!-- PWA Manifest & iOS Meta-Tags -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#171c12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HP Solve" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%239aa684'/%3E%3Ctext x='90' y='88' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='42' fill='%23171c12'%3EHP%3C/text%3E%3Ctext x='90' y='130' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='30' fill='%23171c12'%3ESOLVE%3C/text%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <style>
     :root {
-      /* Authentischer HP 200LX LCD Farb-Stil (olivgrün/grau-schwarz) */
-      --bezel-bg: #262925;
-      --bezel-border: #3d423b;
-      --lcd-bg: #9aa684;
-      --lcd-bg-alt: #909c7b;
-      --lcd-ink: #171c12;
-      --lcd-ink-soft: #2e3624;
-      --lcd-highlight-bg: #171c12;
-      --lcd-highlight-ink: #a5b18e;
-      --lcd-grid: rgba(23, 28, 18, 0.22);
-      --danger: #4a1515;
+      --lcd-bg: #a8b498;
+      --lcd-bg-inner: #9fae8e;
+      --lcd-ink: #1a2115;
+      --lcd-ink-soft: #2e3827;
+      --lcd-grid: rgba(26, 33, 21, 0.14);
+      --lcd-invert-bg: #1a2115;
+      --lcd-invert-ink: #b2be9e;
+      --bezel-bg: #2e3032;
+      --bezel-edge: #1c1e1f;
+      --key-bg: #222426;
+      --key-top: #383b3e;
+      --key-text: #d8dcd3;
     }
 
-    * {
-      box-sizing: border-box;
+    body.mode-bw {
+      --lcd-bg: #f4f5f2;
+      --lcd-bg-inner: #eef0eb;
+      --lcd-ink: #0f1110;
+      --lcd-ink-soft: #3a3f3c;
+      --lcd-grid: rgba(15, 17, 16, 0.14);
+      --lcd-invert-bg: #0f1110;
+      --lcd-invert-ink: #f4f5f2;
     }
 
-    html, body {
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: radial-gradient(circle at top, #3b3e40 0%, #1d1f21 70%);
+      color: #e5e7eb;
+      min-height: 100vh;
       margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: #1b1d1a;
-      color: var(--lcd-ink);
-      font-family: "Courier New", Courier, "Lucida Console", monospace;
-      -webkit-font-smoothing: none;
     }
 
-    .palmtop-shell {
-      max-width: 960px;
-      margin: 16px auto;
-      padding: 14px;
-      background: linear-gradient(180deg, #2f332e 0%, #222521 100%);
-      border: 2px solid var(--bezel-border);
-      border-radius: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    .palmtop-chassis {
+      background: linear-gradient(160deg, #3c3f42 0%, var(--bezel-bg) 45%, #232527 100%);
+      border: 2px solid var(--bezel-edge);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.55),
+        inset 0 2px 1px rgba(255, 255, 255, 0.12),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.45);
     }
 
-    .palmtop-brand {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #c5cbbd;
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-      padding: 0 4px;
+    .lcd-bezel {
+      background: #1a1b1d;
+      box-shadow:
+        inset 0 4px 10px rgba(0, 0, 0, 0.8),
+        0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .palmtop-brand .badge {
-      border: 1px solid #596054;
-      padding: 2px 6px;
-      border-radius: 3px;
-      font-size: 0.7rem;
-      color: #9aa684;
-    }
-
-    /* LCD Bildschirm */
     .lcd-screen {
       background-color: var(--lcd-bg);
-      background-image: linear-gradient(
-        rgba(23, 28, 18, 0.03) 50%,
-        rgba(0, 0, 0, 0) 50%
-      );
-      background-size: 100% 3px;
-      border: 4px solid #141712;
-      border-radius: 4px;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.28);
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+      background-size: 3px 3px;
       color: var(--lcd-ink);
-      display: flex;
-      flex-direction: column;
-      min-height: 540px;
-      overflow: hidden;
+      box-shadow:
+        inset 0 2px 8px rgba(0, 0, 0, 0.25),
+        inset 0 0 0 1px rgba(26, 33, 21, 0.25);
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Top Titlebar im HP 200LX Stil */
-    .lcd-titlebar {
-      background: var(--lcd-highlight-bg);
-      color: var(--lcd-highlight-ink);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 10px;
-      font-weight: bold;
-      font-size: 0.9rem;
-      letter-spacing: 0.04em;
+    .lcd-header {
+      background: var(--lcd-invert-bg);
+      color: var(--lcd-invert-ink);
     }
 
-    .lcd-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px 10px;
-      background: var(--lcd-bg-alt);
-      border-bottom: 2px solid var(--lcd-ink);
-      align-items: center;
-    }
+    .lcd-border { border-color: var(--lcd-ink); }
+    .lcd-border-soft { border-color: var(--lcd-grid); }
 
-    .lcd-toolbar select,
-    .lcd-toolbar input[type="text"],
-    .lcd-btn {
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: bold;
-      color: var(--lcd-ink);
-      background: var(--lcd-bg);
-      border: 2px solid var(--lcd-ink);
-      padding: 5px 8px;
-      border-radius: 2px;
-    }
-
-    .lcd-toolbar select {
-      flex: 1 1 200px;
-      min-width: 160px;
-    }
-
-    .lcd-toolbar input[type="text"].filename-input {
-      width: 118px;
-      text-transform: uppercase;
-    }
-
-    .lcd-btn {
+    .lcd-softkey {
+      background: var(--lcd-invert-bg);
+      color: var(--lcd-invert-ink);
+      border: 1px solid var(--lcd-ink);
+      transition: transform 0.06s ease, filter 0.1s ease;
       cursor: pointer;
       user-select: none;
-      transition: background 0.08s ease;
     }
 
-    .lcd-btn:hover,
-    .lcd-btn:focus-visible {
-      background: var(--lcd-highlight-bg);
-      color: var(--lcd-highlight-ink);
-      outline: none;
-    }
+    .lcd-softkey:hover:not(:disabled) { filter: brightness(1.18); }
+    .lcd-softkey:active:not(:disabled) { transform: translateY(1px); }
+    .lcd-softkey:disabled { opacity: 0.35; cursor: default; }
 
-    .lcd-btn:active {
-      transform: translateY(1px);
-    }
-
-    .lcd-btn.primary {
-      background: var(--lcd-ink);
-      color: var(--lcd-bg);
-    }
-
-    .lcd-btn.primary:hover {
-      background: #2c3522;
-      color: #c7d1b2;
-    }
-
-    /* Hauptbereich */
-    .lcd-main {
-      flex: 1;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .eqn-banner {
-      border: 2px solid var(--lcd-ink);
-      padding: 8px 10px;
-      background: rgba(23, 28, 18, 0.05);
-    }
-
-    .eqn-name {
-      font-size: 0.82rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--lcd-ink-soft);
-      margin-bottom: 4px;
-    }
-
-    .eqn-formula {
-      font-size: 1.08rem;
-      font-weight: bold;
-      word-break: break-all;
-      line-height: 1.35;
-    }
-
-    /* Editor (aufklappbar) */
-    .editor-panel {
-      display: none;
-      border: 2px dashed var(--lcd-ink);
-      padding: 10px;
-      background: var(--lcd-bg-alt);
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .editor-panel.open {
-      display: flex;
-    }
-
-    .editor-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .editor-row label {
-      font-size: 0.78rem;
-      font-weight: bold;
-    }
-
-    .editor-row input {
-      font-family: inherit;
-      font-size: 0.95rem;
-      padding: 6px 8px;
+    .lcd-softkey.active-tab {
       background: var(--lcd-bg);
       color: var(--lcd-ink);
       border: 2px solid var(--lcd-ink);
+      font-weight: 700;
     }
 
-    .editor-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+    .hw-key {
+      background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bg) 100%);
+      color: var(--key-text);
+      border: 1px solid #141617;
+      box-shadow:
+        0 2px 0 #111213,
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
     }
 
-    /* Variablenliste */
-    .var-list {
-      display: flex;
-      flex-direction: column;
+    .hw-key:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #111213;
+    }
+
+    .hw-key-green {
+      background: linear-gradient(180deg, #3c6a53 0%, #244233 100%);
+    }
+
+    .hw-key-amber {
+      background: linear-gradient(180deg, #755b31 0%, #4d3a1c 100%);
+    }
+
+    .badge-hp { letter-spacing: 0.14em; font-weight: 700; }
+
+    .lcd-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .lcd-scroll::-webkit-scrollbar-track { background: var(--lcd-bg-inner); }
+    .lcd-scroll::-webkit-scrollbar-thumb { background: var(--lcd-ink-soft); }
+
+    .hp-var-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px auto;
+      align-items: center;
       gap: 6px;
     }
 
-    .var-row {
-      display: grid;
-      grid-template-columns: minmax(90px, 1.1fr) minmax(110px, 1.2fr) auto auto;
-      gap: 8px;
-      align-items: center;
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--lcd-grid);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .var-row.active-solved {
-      background: var(--lcd-ink);
-      color: var(--lcd-bg);
-    }
-
-    .var-row.active-solved .unit-badge {
-      border-color: var(--lcd-bg);
-      color: var(--lcd-bg);
-    }
-
-    .var-row.active-solved input {
-      background: #272f1e;
-      color: #c8d4b4;
-      border-color: var(--lcd-bg);
-    }
-
-    .var-row.active-solved .solve-btn {
-      background: var(--lcd-bg);
-      color: var(--lcd-ink);
-      border-color: var(--lcd-bg);
-    }
-
-    .var-label {
-      font-weight: bold;
-      font-size: 0.95rem;
-      word-break: break-word;
-    }
-
-    .var-input {
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: bold;
-      width: 100%;
-      padding: 5px 7px;
-      background: #aab695;
-      color: var(--lcd-ink);
-      border: 2px solid var(--lcd-ink);
-      text-align: right;
-    }
-
-    .unit-badge {
-      font-size: 0.78rem;
-      font-weight: bold;
-      min-width: 44px;
-      text-align: center;
-      padding: 3px 5px;
+    .hp-var-input {
+      background: rgba(0, 0, 0, 0.05);
       border: 1px solid var(--lcd-ink);
-      color: var(--lcd-ink-soft);
-    }
-
-    .unit-badge.empty {
-      border-color: transparent;
-      visibility: hidden;
-    }
-
-    /* Statuszeile */
-    .lcd-status {
-      background: var(--lcd-bg-alt);
-      border-top: 2px solid var(--lcd-ink);
-      border-bottom: 2px solid var(--lcd-ink);
-      padding: 6px 10px;
-      font-size: 0.88rem;
-      font-weight: bold;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .lcd-status .status-msg {
-      flex: 1;
-    }
-
-    .lcd-status .status-hint {
-      font-size: 0.75rem;
-      color: var(--lcd-ink-soft);
-    }
-
-    /* HP 200LX Softkey-Leiste (F1–F10) */
-    .softkey-bar {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 3px;
-      padding: 5px;
-      background: var(--lcd-ink);
-    }
-
-    .softkey {
-      font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: bold;
-      background: var(--lcd-bg);
       color: var(--lcd-ink);
-      border: none;
-      padding: 7px 2px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 40px;
-      text-align: center;
-      line-height: 1.1;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    .softkey .fkey {
-      font-size: 0.62rem;
-      opacity: 0.72;
-      margin-bottom: 2px;
-    }
-
-    .softkey:hover:not(:disabled) {
-      background: #c0cca8;
-    }
-
-    .softkey:active:not(:disabled) {
-      background: var(--lcd-ink);
-      color: var(--lcd-bg);
-    }
-
-    .softkey:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
-
-    .disclaimer {
-      margin-top: 8px;
-      color: #8f9687;
-      font-size: 0.7rem;
-      text-align: center;
-      line-height: 1.4;
-    }
-
-    /* Install-Banner & iOS-Dialog */
-    .pwa-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-    }
-
-    .pwa-modal.open {
-      display: flex;
-    }
-
-    .pwa-dialog {
+      padding: 3px 6px;
+      border-radius: 2px;
+      font-weight: 700;
+      text-align: right;
       width: 100%;
-      max-width: 380px;
-      background: var(--lcd-bg);
-      color: var(--lcd-ink);
-      border: 4px solid var(--lcd-ink);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-      padding: 14px;
     }
 
-    .pwa-dialog h3 {
-      margin: 0 0 8px 0;
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      border-bottom: 2px solid var(--lcd-ink);
-      padding-bottom: 6px;
+    .hp-var-input:focus {
+      outline: 2px solid var(--lcd-ink);
+      background: rgba(255, 255, 255, 0.18);
     }
 
-    .pwa-dialog ol {
-      margin: 8px 0 14px 18px;
-      padding: 0;
-      font-size: 0.85rem;
-      line-height: 1.5;
+    .hp-unit-badge {
+      min-width: 34px;
+      font-size: 0.78em;
+      opacity: 0.8;
+      text-align: left;
     }
 
-    /* Responsives Layout für Smartphones */
-    @media (max-width: 720px) {
-      .palmtop-shell {
-        margin: 0;
-        border-radius: 0;
-        border-left: none;
-        border-right: none;
-        min-height: 100vh;
-        padding: 8px;
-      }
+    .hp-var-row.is-solved {
+      background: var(--lcd-invert-bg);
+      color: var(--lcd-invert-ink);
+      border-radius: 2px;
+      padding: 2px 4px;
+    }
 
-      .lcd-screen {
-        min-height: calc(100vh - 80px);
-      }
-
-      .var-row {
-        grid-template-columns: 1fr auto;
-        grid-template-areas:
-          "label badge"
-          "input btn";
-        gap: 6px;
-      }
-
-      .var-label { grid-area: label; }
-      .unit-badge { grid-area: badge; }
-      .var-input { grid-area: input; }
-      .solve-btn { grid-area: btn; }
-
-      .softkey-bar {
-        grid-template-columns: repeat(5, 1fr);
-      }
-
-      .lcd-toolbar input[type="text"].filename-input {
-        flex: 1 1 100px;
-      }
+    .hp-var-row.is-solved .hp-var-input {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--lcd-invert-ink);
+      color: var(--lcd-invert-ink);
     }
   </style>
 </head>
-<body>
-  <div class="palmtop-shell">
-    <div class="palmtop-brand">
-      <span>HP 200LX &middot; HP Solve (Web)</span>
-      <span class="badge">CGA MONO &middot; .EQN</span>
+<body class="p-2 sm:p-6 flex flex-col items-center justify-center">
+
+  <!-- Verstecktes File-Input für .EQN-Import -->
+  <input id="eqnFileInput" type="file" accept=".eqn,.EQN,.txt" class="hidden" />
+
+  <!-- Palmtop Gehäuse -->
+  <div class="palmtop-chassis w-full max-w-4xl rounded-2xl p-3 sm:p-6">
+
+    <!-- Obere Leiste: Branding & Werkzeuge -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-600 to-sky-900 border border-sky-300/40 flex items-center justify-center text-white font-bold text-xs shadow">
+          hp
+        </div>
+        <div>
+          <div class="badge-hp text-sm sm:text-base text-stone-200 leading-tight">200LX PALMTOP PC</div>
+          <div class="text-[11px] text-stone-400 tracking-wider">HP SOLVE · GLOBALER VARIABLENSPEICHER</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button id="installAppBtn" type="button" class="hidden hw-key hw-key-green px-2.5 py-1.5 rounded-md text-[11px] font-semibold">
+          APP INSTALLIEREN
+        </button>
+        <button id="toggleContrastBtn" type="button" class="hw-key px-2.5 py-1.5 rounded-md text-[11px] font-semibold">
+          LCD: KLASSISCH
+        </button>
+        <button id="importBtn" type="button" class="hw-key px-2.5 py-1.5 rounded-md text-[11px] font-semibold">
+          IMPORT .EQN
+        </button>
+        <button id="exportBtn" type="button" class="hw-key px-2.5 py-1.5 rounded-md text-[11px] font-semibold">
+          EXPORT .EQN
+        </button>
+      </div>
     </div>
 
-    <div class="lcd-screen">
-      <div class="lcd-titlebar">
-        <span>SOLVE &mdash; EQUATION SOLVER</span>
-        <span id="eqnCountLabel">0 EQN</span>
-      </div>
+    <!-- LCD-Rahmen -->
+    <div class="lcd-bezel rounded-xl p-2 sm:p-3.5">
+      <div id="lcdScreen" class="lcd-screen rounded-md flex flex-col justify-between min-h-[430px] sm:min-h-[460px] p-2.5 sm:p-3.5 text-[13px] sm:text-[14px]">
 
-      <!-- Werkzeugleiste: Auswahl, CRUD, Import/Export -->
-      <div class="lcd-toolbar">
-        <select id="eqnSelect" aria-label="Gleichung auswählen"></select>
-        <button type="button" class="lcd-btn" id="btnNew">Neu</button>
-        <button type="button" class="lcd-btn" id="btnEdit">Bearbeiten</button>
-        <button type="button" class="lcd-btn" id="btnDelete">Löschen</button>
-        <button type="button" class="lcd-btn" id="btnImport">Import .EQN</button>
-        <input type="file" id="eqnFileInput" accept=".eqn,.EQN,.txt,.TXT" hidden />
-        <input
-          type="text"
-          id="exportFilename"
-          class="filename-input"
-          value="SOLVE.EQN"
-          maxlength="12"
-          title="8.3-Dateiname für den Export (z. B. SOLVE.EQN)"
-          aria-label="Export-Dateiname"
-        />
-        <button type="button" class="lcd-btn primary" id="btnExport">Export .EQN</button>
-        <button type="button" class="lcd-btn" id="btnInstallApp" hidden>App installieren</button>
-      </div>
-
-      <!-- Hauptbereich -->
-      <div class="lcd-main">
-        <!-- Aufklappbarer Editor -->
-        <div id="editorPanel" class="editor-panel" aria-label="Gleichung bearbeiten">
-          <div class="editor-row">
-            <label for="editName">Name (z. B. LEIST.DREHMOMENT)</label>
-            <input type="text" id="editName" placeholder="LEIST.DREHMOMENT" />
+        <!-- Statuszeile -->
+        <div class="flex items-center justify-between lcd-header px-2.5 py-1 rounded-sm text-[11px] sm:text-xs font-semibold">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="tracking-wider">HP SOLVE</span>
+            <span class="opacity-60">|</span>
+            <span id="modeIndicator" class="uppercase">CALC</span>
+            <span class="opacity-60">|</span>
+            <span id="eqnCounter" class="truncate">1 / 3</span>
           </div>
-          <div class="editor-row">
-            <label for="editExpr">Formel inkl. #Einheiten (z. B. 9549*P#kW/UPM=Nm)</label>
-            <input type="text" id="editExpr" placeholder="9549*P#kW/UPM=Nm" />
-          </div>
-          <div class="editor-actions">
-            <button type="button" class="lcd-btn primary" id="btnSaveEqn">Speichern</button>
-            <button type="button" class="lcd-btn" id="btnCancelEdit">Abbrechen</button>
+          <div class="flex items-center gap-3 shrink-0">
+            <span id="statusMessage" class="uppercase tracking-wide">READY</span>
+            <span id="clockDisplay" class="opacity-85 hidden sm:inline">00:00</span>
           </div>
         </div>
 
-        <!-- Aktive Gleichung -->
-        <div class="eqn-banner">
-          <div class="eqn-name" id="activeEqnName">---</div>
-          <div class="eqn-formula" id="activeEqnFormula">Keine Gleichung geladen.</div>
+        <!-- Hauptbereich -->
+        <div class="flex-1 flex flex-col justify-between gap-2.5 py-2.5">
+
+          <!-- Gleichungsauswahl & Anzeige / Editor -->
+          <div class="border-b-2 lcd-border pb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <label for="eqnSelect" class="text-[11px] font-bold uppercase opacity-80 shrink-0">FORMEL:</label>
+                <select id="eqnSelect" class="bg-transparent border lcd-border rounded-sm px-1.5 py-0.5 text-xs font-bold focus:outline-none max-w-[220px] sm:max-w-[320px]" style="color: var(--lcd-ink);"></select>
+              </div>
+              <span id="eqnHintLabel" class="text-[10px] sm:text-[11px] font-semibold uppercase opacity-75">
+                TIPPE AUF SOFTKEY = NACH VARIABLE LÖSEN
+              </span>
+            </div>
+
+            <!-- Anzeigemodus -->
+            <div id="eqnViewBox" class="font-bold text-base sm:text-lg tracking-wide break-all leading-snug mt-1">
+              9549*P#kW/UPM=Nm
+            </div>
+
+            <!-- Edit / New Modus -->
+            <div id="eqnEditBox" class="hidden flex-col gap-2 mt-1.5">
+              <input
+                id="eqnNameInput"
+                type="text"
+                spellcheck="false"
+                placeholder="Name (z.B. LEIST.DREHMOMENT)"
+                class="w-full px-2 py-1 rounded-sm bg-transparent border lcd-border font-bold text-xs sm:text-sm focus:outline-none"
+                style="color: var(--lcd-ink);"
+              />
+              <input
+                id="eqnExprInput"
+                type="text"
+                spellcheck="false"
+                placeholder="Formel (z.B. 9549*P#kW/UPM=Nm)"
+                class="w-full px-2 py-1.5 rounded-sm bg-transparent border-2 lcd-border font-bold text-sm sm:text-base focus:outline-none"
+                style="color: var(--lcd-ink);"
+              />
+              <div class="text-[10px] sm:text-[11px] opacity-80">
+                Format: <strong>9549*P#kW/UPM=Nm</strong> · Einheiten mit <strong>#</strong> anhängen · Potenzen mit <strong>^</strong> · Funktionen: <strong>SQRT SIN COS TAN LN LOG EXP ABS PI</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Variablen-Eingabefelder (CALC-Modus) -->
+          <div id="varsContainer" class="flex-1 flex flex-col gap-2 lcd-scroll overflow-y-auto max-h-[210px] pr-1">
+            <!-- Dynamisch befüllt -->
+          </div>
+
+          <!-- Gleichungsliste (LIST-Modus) -->
+          <div id="listViewContainer" class="hidden flex-1 flex-col gap-1 lcd-scroll overflow-y-auto max-h-[210px] pr-1">
+            <!-- Dynamisch befüllt -->
+          </div>
+
+          <!-- Ergebnis-Vorschau -->
+          <div class="border-t lcd-border-soft pt-1.5 flex items-center justify-between text-[11px] sm:text-xs">
+            <span class="opacity-75">GLOBALE VARIABLEN: <strong id="globalVarCount">0</strong></span>
+            <span id="lastSolvePreview" class="font-bold truncate max-w-[65%]"></span>
+          </div>
         </div>
 
-        <!-- Variablenliste -->
-        <div class="var-list" id="varList"></div>
-      </div>
+        <!-- Softkey-Leiste (F1–F8) -->
+        <div class="pt-1">
+          <div id="softkeyBar" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
 
-      <!-- Statuszeile -->
-      <div class="lcd-status">
-        <span class="status-msg" id="statusMsg">READY</span>
-        <span class="status-hint">F1-F10 / SOLVE: Zielvariable berechnen</span>
       </div>
-
-      <!-- Softkey-Leiste (F1–F10) -->
-      <div class="softkey-bar" id="softkeyBar"></div>
     </div>
 
-    <div class="disclaimer">
-      Inoffizieller Retro-Nachbau (Fan-Hommage) an HP Solve des HP 200LX &middot; Nicht verbunden mit HP Inc. &middot; Kein Original-ROM/Firmware-Code.
+    <!-- Untere Steuerung -->
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-stone-400">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="prevEqnBtn" type="button" class="hw-key px-2.5 py-1 rounded font-semibold">◀ PREV</button>
+        <button id="nextEqnBtn" type="button" class="hw-key px-2.5 py-1 rounded font-semibold">NEXT ▶</button>
+        <button id="listEqnBtn" type="button" class="hw-key px-2.5 py-1 rounded font-semibold">LIST</button>
+        <button id="delEqnBtn" type="button" class="hw-key px-2.5 py-1 rounded font-semibold">DEL</button>
+        <button id="clearVarsBtn" type="button" class="hw-key px-2.5 py-1 rounded font-semibold">CLR VARS</button>
+      </div>
+      <div class="hidden md:block">
+        Tastatur: <strong>F1–F8</strong> (Lösen/Aktionen) · <strong>Esc</strong> (Abbrechen)
+      </div>
     </div>
+
   </div>
 
-  <!-- iPhone / iPad Installations-Dialog -->
-  <div id="iosInstallModal" class="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
-    <div class="pwa-dialog">
-      <h3 id="iosInstallTitle">HP Solve auf iPhone installieren</h3>
-      <ol>
-        <li>Tippe unten in Safari auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben).</li>
-        <li>Scrolle nach unten und wähle <strong>„Zum Home-Bildschirm“</strong>.</li>
-        <li>Bestätige oben rechts mit <strong>„Hinzufügen“</strong>.</li>
-      </ol>
-      <div style="display:flex; justify-content:flex-end;">
-        <button type="button" class="lcd-btn primary" id="btnCloseIosModal">OK</button>
+  <!-- LCD-Modal (kein alert/confirm) -->
+  <div id="msgModal" class="hidden fixed inset-0 bg-black/65 flex items-center justify-center p-4 z-50">
+    <div class="palmtop-chassis rounded-xl p-4 w-full max-w-sm">
+      <div class="lcd-bezel rounded-lg p-2">
+        <div class="lcd-screen rounded p-3 text-sm">
+          <div id="msgModalTitle" class="lcd-header px-2 py-1 text-xs font-bold uppercase mb-2">HINWEIS</div>
+          <div id="msgModalText" class="text-xs leading-relaxed mb-3 whitespace-pre-line"></div>
+          <div class="flex justify-end gap-2">
+            <button id="msgModalCancel" type="button" class="hidden lcd-softkey px-3 py-1 text-xs font-bold rounded-sm">ABBRECHEN</button>
+            <button id="msgModalOk" type="button" class="lcd-softkey px-3 py-1 text-xs font-bold rounded-sm">OK</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    (() => {
-      // --- Standard-Beispiele im echten HP-200LX-.EQN-Format ---
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+       * 1. KONSTANTEN & START-GLEICHUNGEN
+       * ===================================================================== */
+      const STORAGE_KEY = "hp200lx_solve_global_v2";
+      const RESERVED_TOKENS = new Set([
+        "SIN", "COS", "TAN", "ASIN", "ACOS", "ATAN",
+        "SQRT", "LOG", "LN", "EXP", "ABS", "PI", "E", "MATH"
+      ]);
+
       const DEFAULT_EQN_TEXT = [
         "{LEIST.DREHMOMENT|9549*P#kW/UPM=Nm}",
         "{OHM.GESETZ|U#V=R#Ohm*I#A}",
-        "{KREIS.FLAECHE|A#mm2=PI*(d#mm/2)^2}"
+        "{KREIS.FLAECHE|A=PI*r^2}"
       ].join("\r\n");
 
-      const STORAGE_KEY = "hp200lx_solve_web_state_v2";
-
-      const RESERVED_TOKENS = new Set([
-        "SIN", "COS", "TAN", "ASIN", "ACOS", "ATAN",
-        "SQRT", "LOG", "LN", "EXP", "ABS", "PI", "E"
-      ]);
-
-      // --- App-State ---
+      /* =====================================================================
+       * 2. STATE (inkl. globalem HP-Solve-Variablenspeicher)
+       * ===================================================================== */
       let equations = [];
       let activeIndex = 0;
-      let varValuesByEqn = {}; // { [eq.id]: { P: 100, UPM: 3000, Nm: "" } }
+      let globalVarValues = {}; // Key: UPPERCASE-Variablenname -> Wert (string | number)
       let lastSolvedVar = null;
-      let editorMode = null; // "new" | "edit" | null
+      let mode = "CALC"; // "CALC" | "EDIT" | "NEW" | "LIST"
+      let varPage = 0;
+      let deferredInstallPrompt = null;
 
-      // --- DOM-Referenzen ---
-      const eqnSelect = document.getElementById("eqnSelect");
-      const eqnCountLabel = document.getElementById("eqnCountLabel");
-      const activeEqnName = document.getElementById("activeEqnName");
-      const activeEqnFormula = document.getElementById("activeEqnFormula");
-      const varList = document.getElementById("varList");
-      const softkeyBar = document.getElementById("softkeyBar");
-      const statusMsg = document.getElementById("statusMsg");
+      /* =====================================================================
+       * 3. DOM-REFERENZEN
+       * ===================================================================== */
+      const el = {
+        modeIndicator: document.getElementById("modeIndicator"),
+        eqnCounter: document.getElementById("eqnCounter"),
+        statusMessage: document.getElementById("statusMessage"),
+        clockDisplay: document.getElementById("clockDisplay"),
+        eqnSelect: document.getElementById("eqnSelect"),
+        eqnHintLabel: document.getElementById("eqnHintLabel"),
+        eqnViewBox: document.getElementById("eqnViewBox"),
+        eqnEditBox: document.getElementById("eqnEditBox"),
+        eqnNameInput: document.getElementById("eqnNameInput"),
+        eqnExprInput: document.getElementById("eqnExprInput"),
+        varsContainer: document.getElementById("varsContainer"),
+        listViewContainer: document.getElementById("listViewContainer"),
+        globalVarCount: document.getElementById("globalVarCount"),
+        lastSolvePreview: document.getElementById("lastSolvePreview"),
+        softkeyBar: document.getElementById("softkeyBar"),
+        installAppBtn: document.getElementById("installAppBtn"),
+        toggleContrastBtn: document.getElementById("toggleContrastBtn"),
+        importBtn: document.getElementById("importBtn"),
+        exportBtn: document.getElementById("exportBtn"),
+        eqnFileInput: document.getElementById("eqnFileInput"),
+        prevEqnBtn: document.getElementById("prevEqnBtn"),
+        nextEqnBtn: document.getElementById("nextEqnBtn"),
+        listEqnBtn: document.getElementById("listEqnBtn"),
+        delEqnBtn: document.getElementById("delEqnBtn"),
+        clearVarsBtn: document.getElementById("clearVarsBtn"),
+        msgModal: document.getElementById("msgModal"),
+        msgModalTitle: document.getElementById("msgModalTitle"),
+        msgModalText: document.getElementById("msgModalText"),
+        msgModalOk: document.getElementById("msgModalOk"),
+        msgModalCancel: document.getElementById("msgModalCancel")
+      };
 
-      const editorPanel = document.getElementById("editorPanel");
-      const editName = document.getElementById("editName");
-      const editExpr = document.getElementById("editExpr");
-
-      const eqnFileInput = document.getElementById("eqnFileInput");
-      const exportFilename = document.getElementById("exportFilename");
-
-      // --- Statusanzeige ---
-      function showSolveStatus(msg) {
-        statusMsg.textContent = msg;
+      /* =====================================================================
+       * 4. HILFSFUNKTIONEN
+       * ===================================================================== */
+      function getVarKey(varName) {
+        return String(varName || "").trim().toUpperCase();
       }
 
-      // --- EQN-Parser (echte HP-200LX-Kompatibilität) ---
-      function parseSingleEquation(nameInput, exprInput, idOverride = null) {
-        let name = String(nameInput || "EQN").trim() || "EQN";
-        let expr = String(exprInput || "").trim();
+      function parseLocalizedNumber(val) {
+        if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
+        const cleaned = String(val ?? "").trim().replace(",", ".");
+        if (cleaned === "") return NaN;
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : NaN;
+      }
 
-        // Optionale äußere Klammern {NAME|FORMEL} auch im Editor erlauben
-        const wrapped = expr.match(/^\{([^|]+)\|(.+)\}$/);
-        if (wrapped) {
-          name = wrapped[1].trim();
-          expr = wrapped[2].trim();
+      function formatNumber(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return "";
+        if (Math.abs(num) === 0) return "0";
+        const abs = Math.abs(num);
+        if (abs >= 1e9 || abs < 1e-6) {
+          return num.toExponential(6).replace(/\.?0+e/, "e");
+        }
+        return String(Number(num.toPrecision(10)));
+      }
+
+      function showSolveStatus(msg) {
+        el.statusMessage.textContent = String(msg || "READY").toUpperCase();
+      }
+
+      function showMessage(title, text) {
+        return new Promise((resolve) => {
+          el.msgModalTitle.textContent = title;
+          el.msgModalText.textContent = text;
+          el.msgModalCancel.classList.add("hidden");
+          el.msgModal.classList.remove("hidden");
+          const onOk = () => {
+            el.msgModal.classList.add("hidden");
+            el.msgModalOk.removeEventListener("click", onOk);
+            resolve(true);
+          };
+          el.msgModalOk.addEventListener("click", onOk);
+        });
+      }
+
+      function showConfirm(title, text) {
+        return new Promise((resolve) => {
+          el.msgModalTitle.textContent = title;
+          el.msgModalText.textContent = text;
+          el.msgModalCancel.classList.remove("hidden");
+          el.msgModal.classList.remove("hidden");
+          const cleanup = () => {
+            el.msgModal.classList.add("hidden");
+            el.msgModalOk.removeEventListener("click", onOk);
+            el.msgModalCancel.removeEventListener("click", onCancel);
+          };
+          const onOk = () => { cleanup(); resolve(true); };
+          const onCancel = () => { cleanup(); resolve(false); };
+          el.msgModalOk.addEventListener("click", onOk);
+          el.msgModalCancel.addEventListener("click", onCancel);
+        });
+      }
+
+      /* =====================================================================
+       * 5. .EQN IMPORT & EXPORT ({NAME|FORMEL}, #Einheiten, CRLF)
+       * ===================================================================== */
+      function parseEqnLine(rawLine, fallbackIndex = 0) {
+        const line = String(rawLine || "").trim();
+        if (!line) return null;
+
+        let name = `EQN_${fallbackIndex + 1}`;
+        let expr = line;
+
+        const braceMatch = line.match(/^\{([^|]+)\|(.+)\}$/);
+        if (braceMatch) {
+          name = braceMatch[1].trim();
+          expr = braceMatch[2].trim();
+        } else {
+          const colonIdx = line.indexOf(":");
+          if (colonIdx > 0 && !line.slice(0, colonIdx).includes("=")) {
+            name = line.slice(0, colonIdx).trim();
+            expr = line.slice(colonIdx + 1).trim();
+          }
         }
 
-        // Optionale äußere Anführungszeichen entfernen
         expr = expr.replace(/^['"]|['"]$/g, "").trim();
+        if (!expr.includes("=")) return null;
 
-        // Einheiten-Suffixe (#kW, #Nm, #Ohm usw.) extrahieren
         const units = {};
         const solverExpr = expr.replace(
           /([A-Za-z_][A-Za-z0-9_]*)#([^\s+\-*/^=(),;]+)/g,
@@ -624,17 +506,23 @@
           }
         );
 
-        const jsExpr = solverExpr.replace(/\^/g, "**");
-        const rawTokens = solverExpr.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || [];
-        const variables = [...new Set(rawTokens.filter((t) => !RESERVED_TOKENS.has(t.toUpperCase())))];
+        const sanitizedForVars = solverExpr.replace(/\d+(\.\d+)?([eE][+-]?\d+)?/g, " ");
+        const rawTokens = sanitizedForVars.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || [];
+        const variables = [];
+        const seen = new Set();
+        rawTokens.forEach((tok) => {
+          const key = getVarKey(tok);
+          if (RESERVED_TOKENS.has(key) || seen.has(key)) return;
+          seen.add(key);
+          variables.push(tok);
+        });
 
         return {
-          id: idOverride || `eqn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          id: `eqn-${Date.now()}-${fallbackIndex}-${Math.random().toString(36).slice(2, 6)}`,
           name,
-          rawLine: `{${name}|${expr}}`,
+          rawLine: line,
           displayExpr: expr,
           solverExpr,
-          jsExpr,
           units,
           variables
         };
@@ -645,44 +533,23 @@
           .replace(/^\uFEFF/, "")
           .replace(/\r\n?/g, "\n");
 
-        const lines = normalized.split("\n");
-        const parsed = [];
-
-        lines.forEach((rawLine, index) => {
-          const line = rawLine.trim();
-          if (!line) return;
-
-          let name = `EQN_${parsed.length + 1}`;
-          let expr = line;
-
-          const braceMatch = line.match(/^\{([^|]+)\|(.+)\}$/);
-          if (braceMatch) {
-            name = braceMatch[1].trim();
-            expr = braceMatch[2].trim();
-          }
-
-          const eq = parseSingleEquation(name, expr, `eqn-${Date.now()}-${index}`);
-          if (eq.displayExpr) {
-            parsed.push(eq);
-          }
+        const result = [];
+        normalized.split("\n").forEach((line, idx) => {
+          const parsed = parseEqnLine(line, result.length);
+          if (parsed) result.push(parsed);
         });
-
-        return parsed;
+        return result;
       }
 
-      // --- EQN-Export ({NAME|FORMEL} + #Einheiten + ^ + CRLF, ohne BOM) ---
-      function exportHpEqnText(list = []) {
-        const lines = (list || []).map((eq, index) => {
+      function exportHpEqnText(eqList = []) {
+        const lines = (eqList || []).map((eq, index) => {
           const name = String(eq.name || `EQN_${index + 1}`)
             .replace(/[{}|]/g, "_")
             .trim();
 
           let expr = String(eq.displayExpr || eq.solverExpr || eq.rawLine || "").trim();
           const wrapped = expr.match(/^\{([^|]+)\|(.+)\}$/);
-          if (wrapped) {
-            expr = wrapped[2].trim();
-          }
-
+          if (wrapped) expr = wrapped[2].trim();
           expr = expr.replace(/\*\*/g, "^");
 
           const units = eq.units || {};
@@ -690,73 +557,63 @@
             if (!unit) return;
             const cleanUnit = String(unit).trim();
             const escapedVar = varName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const hasSuffixPattern = new RegExp(`\\b${escapedVar}#[^\\s+\\-*/^=(),;]+`);
-            if (!hasSuffixPattern.test(expr)) {
-              expr = expr.replace(
-                new RegExp(`\\b${escapedVar}\\b`, "g"),
-                `${varName}#${cleanUnit}`
-              );
+            const hasSuffix = new RegExp(`\\b${escapedVar}#[^\\s+\\-*/^=(),;]+`);
+            if (!hasSuffix.test(expr)) {
+              expr = expr.replace(new RegExp(`\\b${escapedVar}\\b`, "g"), `${varName}#${cleanUnit}`);
             }
           });
 
           return `{${name}|${expr}}`;
         });
 
-        // HP 200LX erwartet CRLF (\r\n)
         return lines.join("\r\n") + (lines.length ? "\r\n" : "");
       }
 
-      // 8.3-Dateinamen für die HP-200LX-CF-Karte sicherstellen
-      function normalizeFilename83(rawName) {
-        const cleaned = String(rawName || "SOLVE.EQN").trim().toUpperCase();
-        const base = cleaned.replace(/\.EQN$/i, "").replace(/\.TXT$/i, "");
-        const safeBase = (base.replace(/[^A-Z0-9_]/g, "").slice(0, 8)) || "SOLVE";
-        return `${safeBase}.EQN`;
+      function normalizeFilename83(name = "SOLVE.EQN") {
+        const base = String(name)
+          .toUpperCase()
+          .replace(/\.EQN$/i, "")
+          .replace(/[^A-Z0-9_-]/g, "")
+          .slice(0, 8) || "SOLVE";
+        return `${base}.EQN`;
       }
 
-      function downloadHpEqnFile(list, rawFilename = "SOLVE.EQN") {
-        const filename = normalizeFilename83(rawFilename);
-        const content = exportHpEqnText(list);
-
-        // ASCII/Latin-1-taugliche Kodierung ohne BOM
+      function downloadHpEqnFile(eqList, filename = "SOLVE.EQN") {
+        const content = exportHpEqnText(eqList);
         const bytes = new Uint8Array(content.length);
         for (let i = 0; i < content.length; i++) {
           const code = content.charCodeAt(i);
           bytes[i] = code <= 0xff ? code : 0x3f;
         }
-
         const blob = new Blob([bytes], { type: "application/octet-stream" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = filename;
+        link.download = normalizeFilename83(filename);
         document.body.appendChild(link);
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showSolveStatus(`EXPORTED ${filename}`);
       }
 
-      // --- Normalisierung & Numerischer Solver (OHNE with-Block) ---
+      /* =====================================================================
+       * 6. FORMEL-NORMALISIERUNG & NUMERISCHER SOLVER (ohne with-Block)
+       * ===================================================================== */
       function normalizeHpFormula(expr) {
         let s = String(expr || "").trim();
-
-        // 1. Einheiten-Suffixe (#kW, #Nm, #1/min ...) zuverlässig entfernen
+        // Einheiten-Suffixe (#kW, #Nm usw.) sicher entfernen
         s = s.replace(/([A-Za-z_][A-Za-z0-9_]*)#[^\s+\-*/^=(),;]+/g, "$1");
-
-        // 2. Potenz ^ -> **
+        // Potenzoperator
         s = s.replace(/\^/g, "**");
-
-        // 3. Implizite Multiplikation vor Klammern oder Variablen (ohne Funktionsnamen wie SQRT( zu zerlegen)
+        // Implizite Multiplikation vor Klammern/Konstanten (ohne Funktionsnamen zu trennen)
         s = s.replace(/(\d|\))(?=\s*[(A-Za-z])/g, (m, g1, offset, str) => {
           const rest = str.slice(offset);
-          if (/^\d+\s*(SQRT|SIN|COS|TAN|ASIN|ACOS|ATAN|EXP|LN|LOG|ABS|PI)\b/i.test(rest)) {
+          if (/^\d+\s*(SQRT|SIN|COS|TAN|ASIN|ACOS|ATAN|EXP|LN|LOG|ABS)\s*\(/i.test(rest)) {
             return m;
           }
           return `${g1}*`;
         });
 
-        // 4. HP-/Mathe-Funktionen auf Math.* abbilden
         const fnMap = {
           SQRT: "Math.sqrt",
           SIN: "Math.sin",
@@ -781,32 +638,28 @@
       function buildResidualFunction(solverExpr, targetVar, values) {
         const parts = String(solverExpr).split("=");
         if (parts.length !== 2) {
-          throw new Error("Gleichung muss genau ein '=' enthalten.");
+          throw new Error("Formel benötigt genau ein '='.");
         }
 
         const lhs = normalizeHpFormula(parts[0]);
         const rhs = normalizeHpFormula(parts[1]);
 
-        // Explizite Parameter statt `with`, damit keine Variablen durch Globals überlagert werden
-        const varNames = Array.from(
-          new Set([
-            ...Object.keys(values || {}),
-            targetVar,
-            ...(lhs.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || []),
-            ...(rhs.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || [])
-          ])
-        ).filter((name) => name !== "Math" && !RESERVED_TOKENS.has(name.toUpperCase()));
+        const targetKey = getVarKey(targetVar);
+        const tokenSet = new Set([
+          ...(lhs.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || []),
+          ...(rhs.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || [])
+        ]);
+        const varNames = Array.from(tokenSet).filter(
+          (name) => !["Math", "sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "exp", "log", "log10", "abs", "PI"].includes(name)
+        );
 
         const fn = new Function(...varNames, `return (${lhs}) - (${rhs});`);
 
         return (x) => {
           const args = varNames.map((name) => {
-            if (name === targetVar) return x;
-            const raw = values[name];
-            const num =
-              typeof raw === "number"
-                ? raw
-                : parseFloat(String(raw ?? "").replace(",", "."));
+            if (getVarKey(name) === targetKey) return x;
+            const raw = values[getVarKey(name)];
+            const num = parseLocalizedNumber(raw);
             return Number.isFinite(num) ? num : 0;
           });
           const res = fn(...args);
@@ -814,24 +667,30 @@
         };
       }
 
-      function solveNumeric(eq, targetVar, values, guess = 1, maxIter = 100, tol = 1e-10) {
-        const f = buildResidualFunction(eq.solverExpr, targetVar, values);
+      function solveNumeric(eq, targetVar, guessVal = 1, maxIter = 100, tol = 1e-10) {
+        const f = buildResidualFunction(eq.solverExpr, targetVar, globalVarValues);
 
-        let x0 = Number.isFinite(Number(guess)) ? Number(guess) : 1;
+        let x0 = parseLocalizedNumber(guessVal);
+        if (!Number.isFinite(x0)) x0 = 1;
         let x1 = x0 === 0 ? 1 : x0 * 1.01 + 1e-4;
+
         let f0 = f(x0);
         let f1 = f(x1);
 
         if (!Number.isFinite(f0) || !Number.isFinite(f1)) {
-          x0 = 1;
-          x1 = 2;
-          f0 = f(x0);
-          f1 = f(x1);
+          const fallbacks = [1, 2, 10, 100, -1, 0.5];
+          for (let i = 0; i < fallbacks.length - 1; i++) {
+            x0 = fallbacks[i];
+            x1 = fallbacks[i + 1];
+            f0 = f(x0);
+            f1 = f(x1);
+            if (Number.isFinite(f0) && Number.isFinite(f1)) break;
+          }
         }
 
         for (let i = 0; i < maxIter; i++) {
           if (Math.abs(f1) < tol) {
-            return { ok: true, value: x1, iterations: i, residual: f1 };
+            return { ok: true, value: x1, iterations: i };
           }
 
           const denom = f1 - f0;
@@ -839,75 +698,34 @@
             const h = Math.max(1e-6, Math.abs(x1) * 1e-6);
             const df = (f(x1 + h) - f1) / h;
             if (!Number.isFinite(df) || Math.abs(df) < 1e-15) {
-              return { ok: false, error: "NO ROOT FOUND (STEEP/FLAT)" };
+              return { ok: false, error: "NO ROOT FOUND" };
             }
             const xNext = x1 - f1 / df;
-            x0 = x1;
-            f0 = f1;
-            x1 = xNext;
-            f1 = f(x1);
+            x0 = x1; f0 = f1; x1 = xNext; f1 = f(x1);
             continue;
           }
 
           const x2 = x1 - f1 * ((x1 - x0) / denom);
-          if (!Number.isFinite(x2)) {
-            return { ok: false, error: "DIVERGED" };
-          }
+          if (!Number.isFinite(x2)) return { ok: false, error: "DIVERGED" };
 
-          x0 = x1;
-          f0 = f1;
-          x1 = x2;
-          f1 = f(x1);
+          x0 = x1; f0 = f1; x1 = x2; f1 = f(x1);
 
           if (Math.abs(x1 - x0) < tol * (1 + Math.abs(x1)) && Math.abs(f1) < 1e-6) {
-            return { ok: true, value: x1, iterations: i + 1, residual: f1 };
+            return { ok: true, value: x1, iterations: i + 1 };
           }
         }
 
-        return { ok: false, error: "MAX ITERATIONS REACHED", value: x1, residual: f1 };
+        return { ok: false, error: "MAX ITERATIONS" };
       }
 
-      // --- Hilfsfunktionen ---
-      function getActiveEqn() {
-        return equations[activeIndex] || null;
-      }
-
-      function ensureValuesForEqn(eq) {
-        if (!eq) return {};
-        if (!varValuesByEqn[eq.id]) {
-          const initial = {};
-          eq.variables.forEach((v) => {
-            initial[v] = "";
-          });
-          // Beispielwerte für die Startgleichung
-          if (eq.name === "LEIST.DREHMOMENT") {
-            initial.P = 100;
-            initial.UPM = 3000;
-            initial.Nm = 318.3;
-          }
-          varValuesByEqn[eq.id] = initial;
-        }
-        return varValuesByEqn[eq.id];
-      }
-
-      function formatNumber(val) {
-        if (!Number.isFinite(val)) return String(val);
-        if (Math.abs(val) < 1e-12) return "0";
-        return Number(val.toPrecision(10)).toString();
-      }
-
-      function formatSoftkeyLabel(varName, units = {}) {
-        const unit = units[varName];
-        if (!unit) return varName;
-        const combined = `${varName}[${unit}]`;
-        return combined.length <= 8 ? combined : varName;
-      }
-
+      /* =====================================================================
+       * 7. PERSISTENCE (localStorage)
+       * ===================================================================== */
       function saveState() {
         try {
           localStorage.setItem(
             STORAGE_KEY,
-            JSON.stringify({ equations, activeIndex, varValuesByEqn })
+            JSON.stringify({ equations, activeIndex, globalVarValues })
           );
         } catch {
           // localStorage optional
@@ -917,272 +735,357 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return false;
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.equations) && parsed.equations.length > 0) {
-            equations = parsed.equations;
-            activeIndex = Math.min(parsed.activeIndex || 0, equations.length - 1);
-            varValuesByEqn = parsed.varValuesByEqn || {};
-            return true;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.equations) && parsed.equations.length > 0) {
+              equations = parsed.equations;
+              activeIndex = Math.min(parsed.activeIndex || 0, equations.length - 1);
+              globalVarValues = parsed.globalVarValues && typeof parsed.globalVarValues === "object"
+                ? parsed.globalVarValues
+                : {};
+              return;
+            }
           }
         } catch {
-          // Fallback auf Defaults
+          // fallback auf Defaults
         }
-        return false;
+        equations = importHpEqnText(DEFAULT_EQN_TEXT);
+        activeIndex = 0;
+        globalVarValues = {
+          P: 100,
+          UPM: 3000,
+          NM: 318.3
+        };
       }
 
-      // --- Auflösen nach Variable ---
-      function solveForVariable(targetVar) {
-        const eq = getActiveEqn();
-        if (!eq) return;
+      /* =====================================================================
+       * 8. RENDERING
+       * ===================================================================== */
+      function getActiveEquation() {
+        return equations[activeIndex] || null;
+      }
 
-        const valuesMap = ensureValuesForEqn(eq);
-        const numericValues = {};
+      function formatSoftkeyLabel(varName, units = {}) {
+        const unit = units[varName];
+        if (!unit) return varName;
+        const combined = `${varName}[${unit}]`;
+        return combined.length <= 8 ? combined : varName;
+      }
 
-        for (const v of eq.variables) {
-          if (v === targetVar) continue;
-          const raw = valuesMap[v];
-          if (raw === "" || raw === null || raw === undefined) {
-            showSolveStatus(`MISSING VALUE: ${v}`);
-            return;
+      function renderSoftkeys(keys) {
+        el.softkeyBar.innerHTML = "";
+        for (let i = 0; i < 8; i++) {
+          const k = keys[i] || { label: "", disabled: true };
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lcd-softkey rounded-sm px-1 py-1.5 text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center leading-tight min-h-[40px]";
+          if (k.active) btn.classList.add("active-tab");
+          btn.disabled = Boolean(k.disabled || !k.label);
+          if (k.title) btn.title = k.title;
+          btn.dataset.fkeyIndex = String(i);
+          btn.innerHTML = `
+            <span class="text-[9px] opacity-70 font-normal">F${i + 1}</span>
+            <span class="truncate max-w-full">${k.label || "&nbsp;"}</span>
+          `;
+          if (k.action && !btn.disabled) {
+            btn.addEventListener("click", k.action);
           }
-          const num = Number(String(raw).replace(",", "."));
-          if (!Number.isFinite(num)) {
-            showSolveStatus(`INVALID NUMBER: ${v}`);
-            return;
-          }
-          numericValues[v] = num;
-        }
-
-        const rawGuess = valuesMap[targetVar];
-        const guess =
-          rawGuess !== "" && rawGuess !== null && rawGuess !== undefined
-            ? Number(String(rawGuess).replace(",", "."))
-            : 1;
-
-        showSolveStatus(`SOLVING FOR ${targetVar}...`);
-
-        try {
-          const res = solveNumeric(eq, targetVar, numericValues, guess);
-          if (!res.ok) {
-            showSolveStatus(`ERR: ${res.error}`);
-            return;
-          }
-
-          const formatted = formatNumber(res.value);
-          valuesMap[targetVar] = formatted;
-          lastSolvedVar = targetVar;
-          saveState();
-          renderUI();
-
-          const unit = eq.units && eq.units[targetVar] ? ` ${eq.units[targetVar]}` : "";
-          showSolveStatus(`${targetVar} = ${formatted}${unit}`);
-        } catch (err) {
-          showSolveStatus(`ERR: ${err.message}`);
+          el.softkeyBar.appendChild(btn);
         }
       }
 
-      // --- UI Rendering ---
-      function renderSelect() {
-        eqnSelect.innerHTML = "";
-        equations.forEach((eq, idx) => {
+      function render() {
+        const eq = getActiveEquation();
+
+        el.modeIndicator.textContent = mode;
+        el.eqnCounter.textContent = equations.length ? `${activeIndex + 1} / ${equations.length}` : "0 / 0";
+        el.globalVarCount.textContent = String(Object.keys(globalVarValues).filter((k) => globalVarValues[k] !== "").length);
+
+        // Dropdown aktualisieren
+        el.eqnSelect.innerHTML = "";
+        equations.forEach((item, idx) => {
           const opt = document.createElement("option");
           opt.value = String(idx);
-          opt.textContent = eq.name;
+          opt.textContent = item.name;
           if (idx === activeIndex) opt.selected = true;
-          eqnSelect.appendChild(opt);
+          el.eqnSelect.appendChild(opt);
         });
-        eqnCountLabel.textContent = `${equations.length} EQN`;
+
+        const isEditing = mode === "EDIT" || mode === "NEW";
+        const isListing = mode === "LIST";
+
+        el.eqnViewBox.classList.toggle("hidden", isEditing);
+        el.eqnEditBox.classList.toggle("hidden", !isEditing);
+        el.eqnEditBox.classList.toggle("flex", isEditing);
+
+        el.varsContainer.classList.toggle("hidden", isEditing || isListing);
+        el.listViewContainer.classList.toggle("hidden", !isListing);
+        el.listViewContainer.classList.toggle("flex", isListing);
+
+        if (isEditing) {
+          el.eqnHintLabel.textContent = mode === "NEW" ? "NEUE FORMEL EINGEBEN" : "FORMEL BEARBEITEN";
+          renderSoftkeys([
+            { label: "SAVE", active: true, action: saveEquationFromEditor },
+            { label: "CANCEL", action: () => { mode = "CALC"; showSolveStatus("READY"); render(); } },
+            { label: "", disabled: true },
+            { label: "", disabled: true },
+            { label: "", disabled: true },
+            { label: "", disabled: true },
+            { label: "DEL", action: deleteActiveEquation },
+            { label: "LIST", action: () => { mode = "LIST"; showSolveStatus("LIBRARY"); render(); } }
+          ]);
+          return;
+        }
+
+        if (isListing) {
+          el.eqnHintLabel.textContent = "FORMEL AUSWÄHLEN";
+          el.eqnViewBox.textContent = "EQN LIBRARY";
+          el.listViewContainer.innerHTML = "";
+
+          equations.forEach((item, idx) => {
+            const row = document.createElement("div");
+            row.className = "flex items-center justify-between px-2 py-1.5 text-xs sm:text-[13px] border-b lcd-border-soft cursor-pointer rounded-sm";
+            if (idx === activeIndex) {
+              row.style.background = "var(--lcd-invert-bg)";
+              row.style.color = "var(--lcd-invert-ink)";
+              row.classList.add("font-bold");
+            }
+            row.innerHTML = `<span class="truncate">${idx + 1}. {${item.name}|${item.displayExpr}}</span>`;
+            row.addEventListener("click", () => {
+              activeIndex = idx;
+              varPage = 0;
+              lastSolvedVar = null;
+              mode = "CALC";
+              showSolveStatus("LOADED");
+              saveState();
+              render();
+            });
+            el.listViewContainer.appendChild(row);
+          });
+
+          renderSoftkeys([
+            { label: "CALC", active: true, action: () => { mode = "CALC"; showSolveStatus("READY"); render(); } },
+            { label: "PREV", action: () => navigateEquation(-1) },
+            { label: "NEXT", action: () => navigateEquation(1) },
+            { label: "", disabled: true },
+            { label: "", disabled: true },
+            { label: "DEL", action: deleteActiveEquation },
+            { label: "EDIT", action: openEditMode },
+            { label: "NEW", action: openNewMode }
+          ]);
+          return;
+        }
+
+        // CALC-Modus
+        el.eqnHintLabel.textContent = "SOFTKEY ANTIPPEN = NACH VARIABLE LÖSEN";
+        el.eqnViewBox.textContent = eq ? eq.displayExpr : "(keine Formel)";
+
+        el.varsContainer.innerHTML = "";
+        if (eq && eq.variables.length > 0) {
+          eq.variables.forEach((varName) => {
+            const unit = eq.units && eq.units[varName] ? eq.units[varName] : "";
+            const key = getVarKey(varName);
+            const currentVal = globalVarValues[key] !== undefined ? globalVarValues[key] : "";
+
+            const row = document.createElement("div");
+            row.className = "hp-var-row";
+            if (lastSolvedVar && getVarKey(lastSolvedVar) === key) {
+              row.classList.add("is-solved");
+            }
+
+            const label = document.createElement("label");
+            label.htmlFor = `var-${varName}`;
+            label.className = "font-bold text-xs sm:text-sm truncate cursor-pointer";
+            label.textContent = unit ? `${varName} (${unit})` : varName;
+            label.title = `Klicken, um nach ${varName} aufzulösen`;
+            label.addEventListener("click", () => runSolveFor(varName));
+
+            const input = document.createElement("input");
+            input.id = `var-${varName}`;
+            input.type = "text";
+            input.inputMode = "decimal";
+            input.className = "hp-var-input text-xs sm:text-sm";
+            input.placeholder = "0";
+            input.value = currentVal;
+            input.addEventListener("input", (e) => {
+              globalVarValues[key] = e.target.value;
+              saveState();
+            });
+            input.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                runSolveFor(varName);
+              }
+            });
+
+            const unitBadge = document.createElement("span");
+            unitBadge.className = "hp-unit-badge";
+            unitBadge.textContent = unit;
+
+            row.append(label, input, unitBadge);
+            el.varsContainer.appendChild(row);
+          });
+        }
+
+        // Softkeys F1–F6 (Variablen + ggf. MORE), F7 EDIT, F8 NEW
+        const vars = eq ? eq.variables : [];
+        const hasMore = vars.length > 6;
+        const pageSize = hasMore ? 5 : 6;
+        const totalPages = Math.max(1, Math.ceil(vars.length / pageSize));
+        if (varPage >= totalPages) varPage = 0;
+
+        const pageVars = vars.slice(varPage * pageSize, varPage * pageSize + pageSize);
+        const softkeys = [];
+
+        for (let i = 0; i < 6; i++) {
+          if (hasMore && i === 5) {
+            softkeys.push({
+              label: "MORE",
+              action: () => {
+                varPage = (varPage + 1) % totalPages;
+                render();
+              }
+            });
+          } else if (pageVars[i]) {
+            const vName = pageVars[i];
+            softkeys.push({
+              label: formatSoftkeyLabel(vName, eq.units),
+              title: eq.units && eq.units[vName] ? `${vName} [${eq.units[vName]}]` : vName,
+              action: () => runSolveFor(vName)
+            });
+          } else {
+            softkeys.push({ label: "", disabled: true });
+          }
+        }
+
+        softkeys.push({ label: "EDIT", action: openEditMode });
+        softkeys.push({ label: "NEW", action: openNewMode });
+        renderSoftkeys(softkeys);
       }
 
-      function renderVariables(eq) {
-        varList.innerHTML = "";
+      /* =====================================================================
+       * 9. AKTIONEN
+       * ===================================================================== */
+      function runSolveFor(targetVar) {
+        const eq = getActiveEquation();
         if (!eq) return;
 
-        const values = ensureValuesForEqn(eq);
+        showSolveStatus(`SOLVE ${targetVar}...`);
+        const targetKey = getVarKey(targetVar);
+        const guess = globalVarValues[targetKey] !== undefined ? globalVarValues[targetKey] : 1;
 
-        eq.variables.forEach((varName) => {
-          const unit = eq.units[varName] || "";
-          const row = document.createElement("div");
-          row.className = "var-row" + (lastSolvedVar === varName ? " active-solved" : "");
-
-          const label = document.createElement("label");
-          label.className = "var-label";
-          label.htmlFor = `var-input-${varName}`;
-          label.textContent = unit ? `${varName} (${unit})` : varName;
-
-          const input = document.createElement("input");
-          input.id = `var-input-${varName}`;
-          input.className = "var-input";
-          input.type = "number";
-          input.step = "any";
-          input.value = values[varName] ?? "";
-          input.placeholder = "0";
-          input.addEventListener("input", (e) => {
-            values[varName] = e.target.value;
-            saveState();
-          });
-          input.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-              solveForVariable(varName);
-            }
-          });
-
-          const badge = document.createElement("span");
-          badge.className = "unit-badge" + (unit ? "" : " empty");
-          badge.textContent = unit || "-";
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "lcd-btn solve-btn";
-          btn.textContent = "SOLVE";
-          btn.addEventListener("click", () => solveForVariable(varName));
-
-          row.append(label, input, badge, btn);
-          varList.appendChild(row);
-        });
-      }
-
-      function renderSoftkeys(eq) {
-        softkeyBar.innerHTML = "";
-        const vars = eq ? eq.variables : [];
-
-        for (let i = 0; i < 10; i++) {
-          const varName = vars[i];
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "softkey";
-
-          const fLabel = document.createElement("span");
-          fLabel.className = "fkey";
-          fLabel.textContent = `F${i + 1}`;
-          btn.appendChild(fLabel);
-
-          if (varName) {
-            const text = document.createElement("span");
-            text.textContent = formatSoftkeyLabel(varName, eq.units);
-            btn.appendChild(text);
-
-            if (eq.units[varName]) {
-              btn.title = `${varName} [${eq.units[varName]}] (F${i + 1})`;
-            } else {
-              btn.title = `${varName} (F${i + 1})`;
-            }
-
-            btn.addEventListener("click", () => solveForVariable(varName));
-          } else {
-            const empty = document.createElement("span");
-            empty.textContent = "---";
-            btn.appendChild(empty);
-            btn.disabled = true;
+        try {
+          const res = solveNumeric(eq, targetVar, guess);
+          if (!res.ok) {
+            showSolveStatus(res.error || "ERROR");
+            return;
           }
+          const formatted = formatNumber(res.value);
+          globalVarValues[targetKey] = formatted;
+          lastSolvedVar = targetVar;
 
-          softkeyBar.appendChild(btn);
+          const unit = eq.units && eq.units[targetVar] ? ` ${eq.units[targetVar]}` : "";
+          el.lastSolvePreview.textContent = `${targetVar} = ${formatted}${unit}`;
+          showSolveStatus("SOLUTION FOUND");
+          saveState();
+          render();
+        } catch (err) {
+          console.error(err);
+          showSolveStatus("SYNTAX ERROR");
         }
       }
 
-      function renderUI() {
-        renderSelect();
-        const eq = getActiveEqn();
+      function openEditMode() {
+        const eq = getActiveEquation();
+        if (!eq) return;
+        mode = "EDIT";
+        el.eqnNameInput.value = eq.name;
+        el.eqnExprInput.value = eq.displayExpr;
+        showSolveStatus("EDIT");
+        render();
+        el.eqnExprInput.focus();
+      }
 
-        if (!eq) {
-          activeEqnName.textContent = "---";
-          activeEqnFormula.textContent = "Keine Gleichung geladen. 'Neu' oder 'Import .EQN' wählen.";
-          varList.innerHTML = "";
-          renderSoftkeys(null);
+      function openNewMode() {
+        mode = "NEW";
+        el.eqnNameInput.value = "";
+        el.eqnExprInput.value = "";
+        showSolveStatus("NEW EQN");
+        render();
+        el.eqnNameInput.focus();
+      }
+
+      function saveEquationFromEditor() {
+        const name = el.eqnNameInput.value.trim() || `EQN_${equations.length + 1}`;
+        const expr = el.eqnExprInput.value.trim();
+        const parsed = parseEqnLine(`{${name}|${expr}}`, equations.length);
+        if (!parsed) {
+          showSolveStatus("INVALID SYNTAX");
           return;
         }
-
-        activeEqnName.textContent = eq.name;
-        activeEqnFormula.textContent = eq.displayExpr;
-        renderVariables(eq);
-        renderSoftkeys(eq);
-      }
-
-      // --- Editor-Steuerung ---
-      function openEditor(mode) {
-        editorMode = mode;
-        const eq = getActiveEqn();
-        if (mode === "edit" && eq) {
-          editName.value = eq.name;
-          editExpr.value = eq.displayExpr;
-        } else {
-          editName.value = "";
-          editExpr.value = "";
-        }
-        editorPanel.classList.add("open");
-        editName.focus();
-      }
-
-      function closeEditor() {
-        editorMode = null;
-        editorPanel.classList.remove("open");
-      }
-
-      // --- Event Listener ---
-      eqnSelect.addEventListener("change", (e) => {
-        activeIndex = Number(e.target.value) || 0;
-        lastSolvedVar = null;
-        saveState();
-        renderUI();
-        const eq = getActiveEqn();
-        if (eq) showSolveStatus(`SELECTED: ${eq.name}`);
-      });
-
-      document.getElementById("btnNew").addEventListener("click", () => openEditor("new"));
-      document.getElementById("btnEdit").addEventListener("click", () => {
-        if (!getActiveEqn()) return openEditor("new");
-        openEditor("edit");
-      });
-
-      document.getElementById("btnCancelEdit").addEventListener("click", closeEditor);
-
-      document.getElementById("btnSaveEqn").addEventListener("click", () => {
-        const name = editName.value.trim();
-        const expr = editExpr.value.trim();
-        if (!expr || !expr.includes("=")) {
-          showSolveStatus("ERR: FORMEL MUSS '=' ENTHALTEN");
-          return;
-        }
-
-        if (editorMode === "edit" && getActiveEqn()) {
-          const old = getActiveEqn();
-          const updated = parseSingleEquation(name || old.name, expr, old.id);
-          equations[activeIndex] = updated;
-          lastSolvedVar = null;
-          showSolveStatus(`UPDATED: ${updated.name}`);
-        } else {
-          const created = parseSingleEquation(name || `EQN_${equations.length + 1}`, expr);
-          equations.push(created);
+        if (mode === "NEW") {
+          equations.push(parsed);
           activeIndex = equations.length - 1;
-          lastSolvedVar = null;
-          showSolveStatus(`ADDED: ${created.name}`);
+        } else {
+          equations[activeIndex] = parsed;
         }
-
-        closeEditor();
-        saveState();
-        renderUI();
-      });
-
-      document.getElementById("btnDelete").addEventListener("click", () => {
-        if (equations.length === 0) return;
-        const removed = equations.splice(activeIndex, 1)[0];
-        delete varValuesByEqn[removed.id];
-        activeIndex = Math.max(0, activeIndex - 1);
+        varPage = 0;
         lastSolvedVar = null;
+        mode = "CALC";
+        showSolveStatus("SAVED");
         saveState();
-        renderUI();
-        showSolveStatus(`DELETED: ${removed.name}`);
+        render();
+      }
+
+      async function deleteActiveEquation() {
+        if (equations.length <= 1) {
+          await showMessage("HINWEIS", "Mindestens eine Formel muss erhalten bleiben.");
+          return;
+        }
+        const eq = getActiveEquation();
+        const ok = await showConfirm("LÖSCHEN", `Formel "${eq.name}" wirklich löschen?`);
+        if (!ok) return;
+        equations.splice(activeIndex, 1);
+        activeIndex = Math.max(0, Math.min(activeIndex, equations.length - 1));
+        lastSolvedVar = null;
+        mode = "CALC";
+        showSolveStatus("DELETED");
+        saveState();
+        render();
+      }
+
+      function navigateEquation(delta) {
+        if (equations.length === 0) return;
+        activeIndex = (activeIndex + delta + equations.length) % equations.length;
+        varPage = 0;
+        lastSolvedVar = null;
+        showSolveStatus("READY");
+        saveState();
+        render();
+      }
+
+      /* =====================================================================
+       * 10. EVENT-LISTENER & PWA-INSTALLATION
+       * ===================================================================== */
+      el.eqnSelect.addEventListener("change", (e) => {
+        activeIndex = Number(e.target.value) || 0;
+        varPage = 0;
+        lastSolvedVar = null;
+        mode = "CALC";
+        showSolveStatus("READY");
+        saveState();
+        render();
       });
 
-      document.getElementById("btnImport").addEventListener("click", () => {
-        eqnFileInput.click();
+      el.toggleContrastBtn.addEventListener("click", () => {
+        const bw = document.body.classList.toggle("mode-bw");
+        el.toggleContrastBtn.textContent = bw ? "LCD: S/W" : "LCD: KLASSISCH";
       });
 
-      eqnFileInput.addEventListener("change", async (event) => {
+      el.importBtn.addEventListener("click", () => el.eqnFileInput.click());
+      el.eqnFileInput.addEventListener("change", async (event) => {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
-
         try {
           const buffer = await file.arrayBuffer();
           let text;
@@ -1191,111 +1094,120 @@
           } catch {
             text = new TextDecoder("windows-1252").decode(buffer);
           }
-
           const imported = importHpEqnText(text);
           if (imported.length === 0) {
-            showSolveStatus("NO EQUATIONS FOUND");
+            await showMessage("IMPORT", "Keine gültigen Gleichungen gefunden.");
             return;
           }
-
           equations = imported;
           activeIndex = 0;
+          varPage = 0;
           lastSolvedVar = null;
-          exportFilename.value = normalizeFilename83(file.name);
-          saveState();
-          renderUI();
+          mode = "CALC";
           showSolveStatus(`LOADED ${imported.length} EQN`);
+          saveState();
+          render();
         } catch (err) {
-          console.error("EQN-Import fehlgeschlagen:", err);
-          showSolveStatus("EQN IMPORT ERROR");
+          console.error(err);
+          showSolveStatus("IMPORT ERROR");
         } finally {
-          eqnFileInput.value = "";
+          event.target.value = "";
         }
       });
 
-      document.getElementById("btnExport").addEventListener("click", () => {
-        if (equations.length === 0) {
-          showSolveStatus("NOTHING TO EXPORT");
+      el.exportBtn.addEventListener("click", () => {
+        downloadHpEqnFile(equations, "SOLVE.EQN");
+        showSolveStatus("EXPORTED .EQN");
+      });
+
+      el.prevEqnBtn.addEventListener("click", () => navigateEquation(-1));
+      el.nextEqnBtn.addEventListener("click", () => navigateEquation(1));
+      el.listEqnBtn.addEventListener("click", () => {
+        mode = mode === "LIST" ? "CALC" : "LIST";
+        showSolveStatus(mode === "LIST" ? "LIBRARY" : "READY");
+        render();
+      });
+      el.delEqnBtn.addEventListener("click", deleteActiveEquation);
+      el.clearVarsBtn.addEventListener("click", () => {
+        globalVarValues = {};
+        lastSolvedVar = null;
+        el.lastSolvePreview.textContent = "";
+        showSolveStatus("VARS CLEARED");
+        saveState();
+        render();
+      });
+
+      // Tastatursteuerung F1–F8 & Esc
+      window.addEventListener("keydown", (e) => {
+        if (!el.msgModal.classList.contains("hidden")) return;
+        if (/^F([1-8])$/.test(e.key)) {
+          e.preventDefault();
+          const idx = Number(e.key.slice(1)) - 1;
+          const btn = el.softkeyBar.querySelector(`[data-fkey-index="${idx}"]`);
+          if (btn && !btn.disabled) btn.click();
+        } else if (e.key === "Escape" && mode !== "CALC") {
+          e.preventDefault();
+          mode = "CALC";
+          showSolveStatus("READY");
+          render();
+        }
+      });
+
+      // Android PWA-Installationsprompt
+      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+      if (isIos && !isStandalone) {
+        el.installAppBtn.classList.remove("hidden");
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isStandalone) {
+          el.installAppBtn.classList.remove("hidden");
+        }
+      });
+
+      el.installAppBtn.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === "accepted") {
+            el.installAppBtn.classList.add("hidden");
+            showSolveStatus("APP INSTALLED");
+          }
+          deferredInstallPrompt = null;
           return;
         }
-        downloadHpEqnFile(equations, exportFilename.value || "SOLVE.EQN");
-      });
-
-      // Tastatur-Unterstützung für F1–F10
-      document.addEventListener("keydown", (e) => {
-        if (editorPanel.classList.contains("open")) return;
-        const match = e.key.match(/^F([1-9]|10)$/);
-        if (match) {
-          const idx = Number(match[1]) - 1;
-          const eq = getActiveEqn();
-          if (eq && eq.variables[idx]) {
-            e.preventDefault();
-            solveForVariable(eq.variables[idx]);
-          }
+        if (isIos && !isStandalone) {
+          await showMessage(
+            "AUF IPHONE INSTALLIEREN",
+            "1. Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).\n2. Scrolle nach unten und wähle „Zum Home-Bildschirm“.\n3. Tippe oben rechts auf „Hinzufügen“."
+          );
         }
       });
 
-      // --- Initialisierung ---
-      if (!loadState()) {
-        equations = importHpEqnText(DEFAULT_EQN_TEXT);
-        activeIndex = 0;
-        saveState();
-      }
-      renderUI();
-      showSolveStatus(`LOADED ${equations.length} EQN`);
-
-      // Service Worker für Offline-Nutzung (PWA) registrieren
+      // Service Worker registrieren (für Offline-PWA)
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.warn("Service Worker konnte nicht registriert werden:", err);
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
         });
       }
 
-      // --- PWA-Installation (Android & iPhone/iPad) ---
-      const btnInstallApp = document.getElementById("btnInstallApp");
-      const iosInstallModal = document.getElementById("iosInstallModal");
-      const btnCloseIosModal = document.getElementById("btnCloseIosModal");
-      let deferredPrompt = null;
-
-      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      const isStandalone =
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone === true;
-
-      // Android / Chrome: nativen Installationsdialog abfangen
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (!isStandalone) {
-          btnInstallApp.hidden = false;
-        }
-      });
-
-      window.addEventListener("appinstalled", () => {
-        deferredPrompt = null;
-        btnInstallApp.hidden = true;
-        showSolveStatus("APP INSTALLED");
-      });
-
-      // iOS (Safari): Button sichtbar machen, da Safari keinen automatischen Prompt hat
-      if (isIos && !isStandalone) {
-        btnInstallApp.hidden = false;
+      function updateClock() {
+        const now = new Date();
+        el.clockDisplay.textContent =
+          String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
       }
 
-      btnInstallApp.addEventListener("click", async () => {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-          btnInstallApp.hidden = true;
-        } else if (isIos) {
-          iosInstallModal.classList.add("open");
-        }
-      });
-
-      btnCloseIosModal.addEventListener("click", () => {
-        iosInstallModal.classList.remove("open");
-      });
+      /* =====================================================================
+       * 11. START
+       * ===================================================================== */
+      loadState();
+      updateClock();
+      setInterval(updateClock, 30000);
+      render();
     })();
   </script>
 </body>
