@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HP 200LX - HP Solve</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#171c12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HP Solve" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%239aa684'/%3E%3Ctext x='90' y='88' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='42' fill='%23171c12'%3EHP%3C/text%3E%3Ctext x='90' y='130' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='30' fill='%23171c12'%3ESOLVE%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       /* Authentischer HP 200LX LCD Farb-Stil (olivgrün/grau-schwarz) */
@@ -378,6 +384,47 @@
       line-height: 1.4;
     }
 
+    /* Install-Banner & iOS-Dialog */
+    .pwa-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .pwa-modal.open {
+      display: flex;
+    }
+
+    .pwa-dialog {
+      width: 100%;
+      max-width: 380px;
+      background: var(--lcd-bg);
+      color: var(--lcd-ink);
+      border: 4px solid var(--lcd-ink);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      padding: 14px;
+    }
+
+    .pwa-dialog h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--lcd-ink);
+      padding-bottom: 6px;
+    }
+
+    .pwa-dialog ol {
+      margin: 8px 0 14px 18px;
+      padding: 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
     /* Responsives Layout für Smartphones */
     @media (max-width: 720px) {
       .palmtop-shell {
@@ -447,6 +494,7 @@
           aria-label="Export-Dateiname"
         />
         <button type="button" class="lcd-btn primary" id="btnExport">Export .EQN</button>
+        <button type="button" class="lcd-btn" id="btnInstallApp" hidden>App installieren</button>
       </div>
 
       <!-- Hauptbereich -->
@@ -489,6 +537,21 @@
 
     <div class="disclaimer">
       Inoffizieller Retro-Nachbau (Fan-Hommage) an HP Solve des HP 200LX &middot; Nicht verbunden mit HP Inc. &middot; Kein Original-ROM/Firmware-Code.
+    </div>
+  </div>
+
+  <!-- iPhone / iPad Installations-Dialog -->
+  <div id="iosInstallModal" class="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+    <div class="pwa-dialog">
+      <h3 id="iosInstallTitle">HP Solve auf iPhone installieren</h3>
+      <ol>
+        <li>Tippe unten in Safari auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben).</li>
+        <li>Scrolle nach unten und wähle <strong>„Zum Home-Bildschirm“</strong>.</li>
+        <li>Bestätige oben rechts mit <strong>„Hinzufügen“</strong>.</li>
+      </ol>
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" class="lcd-btn primary" id="btnCloseIosModal">OK</button>
+      </div>
     </div>
   </div>
 
@@ -1180,6 +1243,59 @@
       }
       renderUI();
       showSolveStatus(`LOADED ${equations.length} EQN`);
+
+      // Service Worker für Offline-Nutzung (PWA) registrieren
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Service Worker konnte nicht registriert werden:", err);
+        });
+      }
+
+      // --- PWA-Installation (Android & iPhone/iPad) ---
+      const btnInstallApp = document.getElementById("btnInstallApp");
+      const iosInstallModal = document.getElementById("iosInstallModal");
+      const btnCloseIosModal = document.getElementById("btnCloseIosModal");
+      let deferredPrompt = null;
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      // Android / Chrome: nativen Installationsdialog abfangen
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone) {
+          btnInstallApp.hidden = false;
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        btnInstallApp.hidden = true;
+        showSolveStatus("APP INSTALLED");
+      });
+
+      // iOS (Safari): Button sichtbar machen, da Safari keinen automatischen Prompt hat
+      if (isIos && !isStandalone) {
+        btnInstallApp.hidden = false;
+      }
+
+      btnInstallApp.addEventListener("click", async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          btnInstallApp.hidden = true;
+        } else if (isIos) {
+          iosInstallModal.classList.add("open");
+        }
+      });
+
+      btnCloseIosModal.addEventListener("click", () => {
+        iosInstallModal.classList.remove("open");
+      });
     })();
   </script>
 </body>
