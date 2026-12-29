@@ -1,0 +1,67 @@
+{A.Fest   F.Symetr   B.Los|}
+{Flager.A|F#N/2=F_A#N}
+{Flager.B|F#N/2=F_B#N}
+{BIEGEMOM.max|F#N*L#m/4=M_bieg#Nm}
+{Durchbiegung|if(X#m>(L#m/2);0;F#N*L#m^3*1E9/(48*E#NÝmmý*I#mm4)*(3*X#m/L#m-4*(X#m/L#m)^3))=DURCHBIEG#mm}
+{max. Durchbiegung|F#N*L#m^3*1E9/(48*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm}
+{ALFA.A|F#N*L#m^2*180E6/(PI*16*E#NÝmmý*I#mm4)=ALFA_A}
+{ALFA.B|F#N*L#m^2*180E6/(PI*16*E#NÝmmý*I#mm4)=ALFA_B}
+{}
+{A.Fest   F.Unsym->a   B.Los|}
+{Flager.A|F#N*(L#m-a#m)/L#m=F_A#N}
+{Flager.B|F#N/L#m*a#m=F_B#N}
+{BIEGEMOM.max|F#N*(L#m-a#m)*a#m/L#m=M_bieg#Nm}
+{Durchbiegung|if(a#m>X#m;F#N*(L#m-a#m)^2*a#m*1E9/(6*E#NÝmmý*I#mm4)*((1+(L#m/(L#m-a#m)))*X#m/L#m-X#m^3/(a#m*(L#m-a#m)*L#m));F#N*(L#m-a#m)*a#m^2*1E9/(6*E#NÝmmý*I#mm4)*((1+(L#m/a#m))*(L#m-X#m)/L#m-(L#m-X#m)^3/(a#m*(L#m-a#m)*L#m)))=DURCHBIEG#mm}
+{max. Durchbiegung|if(a#m>(L#m/2);F#N*(L#m-a#m)*SQRT((L#m^2-(L#m-a#m)^2)^3)*1E9/(9*SQRT(3)*E#NÝmmý*I#mm4*L#m);F#N*a#m*SQRT((L#m^2-a#m^2)^3)*1E9/(9*SQRT(3)*E#NÝmmý*I#mm4*L#m))=DURCHBIEGmax#mm}
+{ALFA.A|F#N*(L#m-a#m)*a#m*(L#m+(L#m-a#m))*180E6/(PI*6*E#NÝmmý*I#mm4*L#m)=ALFA_A}
+{ALFA.B|F#N*(L#m-a#m)*a#m*(L#m+a#m)*180E6/(PI*6*E#NÝmmý*I#mm4*L#m)=ALFA_B}
+{}
+{A.Fest_Moment   B.Los|}
+{Flager.A|-1*(M#Nm/L#m)=F_A#N}
+{Flager.B|M#Nm/L#m=F_B#N}
+{BIEGEMOM.max|M#Nm=M_bieg#Nm}
+{Durchbiegung|M#Nm*L#m^2*1E9/(6*E#NÝmmý*I#mm4)*(2*X#m/L#m-3*(X#m/L#m)^2+(X#m/L#m)^3)=DURCHBIEG#mm}
+{max. Durchbiegung|M#Nm*L#m^2*1E9/(9*SQRT(3)*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm} {ALFA.A|M#Nm*L#m^2*180E6/(PI*3*E#NÝmmý*I#mm4)=ALFA_A}
+{ALFA.B|M#Nm*L#m^2*180E6/(PI*6*E#NÝmmý*I#mm4)=ALFA_B}
+{}
+{A.Fest   Q.Symetr   B.Los|}
+{Flager.A|Q#NÝm*L#m/2=F_A#N}
+{Flager.B|Q#NÝm*L#m/2=F_B#N}
+{BIEGEMOM.max|Q#NÝm*L#m^2/8=M_bieg#Nm}
+{Durchbiegung|Q#NÝm*L#m^4*1E9/(24*E#NÝmmý*I#mm4)*(X#m/L#m-2*(X#m/L#m)^3+(X#m/L#m)^4)=DURCHBIEG#mm}
+{max. Durchbiegung|5*Q#NÝm*L#m^4*1E9/(348*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm}
+{ALFA.A|Q#NÝm*L#m^3*180E6/(PI*24*E#NÝmmý*I#mm4)=ALFA_A}
+{ALFA.B|Q#NÝm*L#m^3*180E6/(PI*24*E#NÝmmý*I#mm4)=ALFA_B}
+{}
+{A.Fest   Q.Unsym0>max   B.Los|}
+{Flager.A|Q#NÝm*L#m/6=F_A#N}
+{Flager.B|Q#NÝm*L#m/3=F_B#N}
+{BIEGEMOM.max|Q#NÝm*L#m^2/15,6=M_bieg#Nm}
+{Durchbiegung|Q#NÝm*L#m^4*1E9/(360*E#NÝmmý*I#mm4)*(7*X#m/L#m-10*(X#m/L#m)^3+3*(X#m/L#m)^5)=DURCHBIEG#mm}
+{max. Durchbiegung|Q#NÝm*L#m^4*1E9/(153,3*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm}
+{ALFA.A|7*Q#NÝm*L#m^3*180E6/(PI*360*E#NÝmmý*I#mm4)=ALFA_A}
+{ALFA.B|8*Q#NÝm*L#m^3*180E6/(PI*360*E#NÝmmý*I#mm4)=ALFA_B}
+{}
+{A.Fest   B.Los   ->a   C.Frei_F|}
+{Flager.A|-1*F#N/L#m*a#m=F_A#N}
+{Flager.B|F#N*(L#m+a#m)/L#m=F_B#N}
+{BIEGEMOM.max|-1*F#N*a#m=M_bieg#Nm}
+{Durchb.0<X<L|if(L#m<X#m;0;F#N*L#m^2*a#m*1E9/(6*E#NÝmmý*I#mm4)*(X#m/L#m-(X#m/L#m)^3))=DURCHBIEG#mm}
+{Durchb.0<Y<a|if(a#m<Y#m;0;F#N*a#m^3*1E9/(6*E#NÝmmý*I#mm4)*(2*Y#m*L#m/(a#m^2)+3*(Y#m/a#m)^2-(Y#m/a#m)^3))=DURCHBIEG#mm}
+{max. Durchbiegung|F#N*L#m^2*a#m*1E9/(9*SQRT(3)*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm}
+{ALFA.A|F#N*L#m*a#m*180E6/(PI*6*E#NÝmmý*I#mm4)=ALFA_A}
+{ALFA.B|F#N*L#m*a#m*180E6/(PI*6*E#NÝmmý*I#mm4)=ALFA_B}
+{ALFA.C|F#N*(2*L#m+3*a#m)*a#m*180E6/(PI*6*E#NÝmmý*I#mm4)=ALFA_C}
+{}
+{A.Fest   B.Los   Q.Symetr->a   C.Frei|}
+{Flager.A|-1*Q#NÝm/(2*L#m)*a#m^2=F_A#N}
+{Flager.B|Q#NÝm*(L#m+a#m)*a#m/(2*L#m)=F_B#N}
+{BIEGEMOM.max|-1*Q#NÝm*a#m^2/2=M_bieg#Nm}
+{Durchb.0<X<L|if(L#m<X#m;0;Q#NÝm*L#m^2*a#m^2*1E9/(12*E#NÝmmý*I#mm4)*(X#m/L#m-(X#m/L#m)^3))=DURCHBIEG#mm}
+{Durchb.0<Y<a|if(a#m<Y#m;0;Q#NÝm*a#m^4*1E9/(24*E#NÝmmý*I#mm4)*(4*Y#m*L#m/(a#m^2)+6*(Y#m/a#m)^2-4*(Y#m/a#m)^3+(Y#m/a#m)^4))=DURCHBIEG#mm}
+{max. Durchbiegung|Q#NÝm*L#m^2*a#m^2*1E9/(18*SQRT(3)*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm}
+{ALFA.A|Q#NÝm*L#m*a#m^2*180E6/(PI*12*E#NÝmmý*I#mm4)=ALFA_A}
+{ALFA.B|Q#NÝm*L#m*a#m^2*180E6/(PI*6*E#NÝmmý*I#mm4)=ALFA_B}
+{ALFA.C|Q#NÝm*(L#m+a#m)*a#m^2*180E6/(PI*6*E#NÝmmý*I#mm4)=ALFA_C}
+{}
+{SIGMAmax_Mom|M_bieg#Nm*1E3/W#mmü=SIGMAmax#NÝmmý}

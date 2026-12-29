@@ -1,0 +1,11 @@
+{  Knickung nach Euler (elastisch)|}
+{       Fall 1  Fall 2  Fall 3  Fall 4|}
+{ oben   frei   Gelenk  Gelenk  Fuhrung|}
+{ unten Einspa  Gelenk  Einspa  Einspa|}
+{ Lk =  2,0*L   1,0*L   0,7*L   0,5*L|}
+{Tr„gheitsradius|SQRT(I#mm4/A#mmý)=iy}
+{Schlankheit|Lk/(SQRT(I#mm4/A#mmý))=LANDA}
+{GRENZSchlankheit|SQRT(PI^2*E#NÝmmý/SIGMAplast)=LANDA_0}
+{Zul. Knickspannung (muá < SIGMAplast)|}
+{KNICKSpannung|PI^2*E#NÝmmý*I#mm4/Lk^2/A#mmý=SIGMAknick}
+{KNICKLast|PI^2*E#NÝmmý*I#mm4/Lk^2=FK#N}

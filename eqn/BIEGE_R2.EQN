@@ -1,0 +1,40 @@
+{A.Frei_F   B.Einspann|}
+{Flager.B|F#N=F_B#N}
+{MOMlager.B|F#N*L#m=M_B#Nm}
+{BIEGEMOM.max|-1*F#N*L#m=M_bieg#Nm}
+{Durchbiegung|F#N*L#m^3*1E9/(6*E#NÝmmý*I#mm4)*(2-3*X#m/L#m+(X#m/L#m)^3)=DURCHBIEG#mm}
+{max. Durchbiegung|F#N*L#m^3*1E9/(3*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm}
+{ALFA.A|F#N*L#m^2*180E6/(PI*2*E#NÝmmý*I#mm4)=ALFA_A}
+{}
+{A.Frei_Moment   B.Einspann|}
+{MOMlager.B|M#Nm=M_B#Nm}
+{BIEGEMOM.max|M#Nm=M_bieg#Nm}
+{Durchbiegung|M#Nm*L#m^2*1E9/(2*E#NÝmmý*I#mm4)*(1-2*X#m/L#m+(X#m/L#m)^2)=DURCHBIEG#mm}
+{max. Durchbiegung|M#Nm*L#m^2*1E9/(2*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm}
+{ALFA.A|M#Nm*L#m*180E6/(PI*E#NÝmmý*I#mm4)=ALFA_A}
+{}
+{A.Frei   Q.Symetr   B.Einspann|}
+{Flager.B|Q#NÝm*L#m=F_B#N}
+{MOMlager.B|Q#NÝm*L#m^2/2=M_B#Nm}
+{BIEGEMOM.max|Q#NÝm*L#m^2/2=M_bieg#Nm}
+{Durchbiegung|Q#NÝm*L#m^4*1E9/(24*E#NÝmmý*I#mm4)*(3-4*X#m/L#m+(X#m/L#m)^4)=DURCHBIEG#mm}
+{max. Durchbiegung|Q#NÝm*L#m^4*1E9/(8*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm}
+{ALFA.A|Q#NÝm*L#m^3*180E6/(PI*6*E#NÝmmý*I#mm4)=ALFA_A}
+{}
+{A.Frei   Q.Unsym0>max   B.Einspann|}
+{Flager.B|Q#NÝm*L#m/2=F_B#N}
+{MOMlager.B|Q#NÝm*L#m^2/6=M_B#Nm}
+{BIEGEMOM.max|Q#NÝm*L#m^2/6=M_bieg#Nm}
+{Durchbiegung|Q#NÝm*L#m^4*1E9/(120*E#NÝmmý*I#mm4)*(4-5*X#m/L#m+(X#m/L#m)^5)=DURCHBIEG#mm}
+{max. Durchbiegung|Q#NÝm*L#m^4*1E9/(30*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm}
+{ALFA.A|Q#NÝm*L#m^3*180E6/(PI*24*E#NÝmmý*I#mm4)=ALFA_A}
+{}
+{A.Frei   Q.Unsymmax<0   B.Einspann|}
+{Flager.B|Q#NÝm*L#M/2=F_B#N}
+{MOMlager.B|Q#NÝm*L#m^2/3=M_B#Nm}
+{BIEGEMOM.max|Q#NÝm*L#m^2/3=M_bieg#Nm}
+{Durchbiegung|Q#NÝm*L#m^4*1E9/(120*E#NÝmmý*I#mm4)*(11-15*X#m/L#m+5*(X#m/L#m)^4-(X#m/L#m)^5)=DURCHBIEG#mm}
+{max. Durchbiegung|11*Q#NÝm*L#m^4*1E9/(120*E#NÝmmý*I#mm4)=DURCHBIEGmax#mm}
+{ALFA.A|Q#NÝm*L#m^3*180E6/(PI*8*E#NÝmmý*I#mm4)=ALFA_A}
+{}
+{SIGMAmax_Mom|M_bieg#Nm*1E3/W#mmü=SIGMAmax#NÝmmý}
